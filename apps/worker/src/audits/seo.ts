@@ -20,8 +20,9 @@ export async function auditPageSeo(page: Page): Promise<AuditFinding[]> {
     const lang = document.documentElement.getAttribute('lang')?.trim() ?? '';
     const viewport =
       document.querySelector('meta[name="viewport"]')?.getAttribute('content')?.trim() ?? '';
+    // Dekoratif görsellerin kasıtlı boş alt="" niteliği geçerlidir; yalnızca alt niteliği hiç olmayanlar eksik sayılır
     const imgsWithoutAlt = Array.from(document.querySelectorAll('img'))
-      .filter((img) => !img.hasAttribute('alt') || img.getAttribute('alt')?.trim() === '')
+      .filter((img) => !img.hasAttribute('alt'))
       .map((img) => img.getAttribute('src') ?? '(src yok)');
 
     return { title, metaDesc, h1s, canonical, lang, viewport, imgsWithoutAlt };

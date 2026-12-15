@@ -15,12 +15,14 @@ export type BenchmarkMethodId =
   | 'static_fixed'
   | 'random_crawler'
   | 'ablation_single'
+  | 'ablation_no_adapt'
   | 'pb_abd_proposed';
 
 export const METHOD_LABELS: Record<BenchmarkMethodId, string> = {
   static_fixed: 'Sabit Senaryolu Test',
   random_crawler: 'Rastgele Gezinen Tarayıcı',
-  ablation_single: 'Ablasyon (Adaptasyon Kapalı / Tek Profil)',
+  ablation_single: 'Ablasyon 1 (Tek Profil / Adaptasyon Kapalı)',
+  ablation_no_adapt: 'Ablasyon 2 (6 Profil / Adaptasyon Kapalı)',
   pb_abd_proposed: 'Önerilen Yöntem (Webİzci PB-ABD)',
 };
 
@@ -120,7 +122,9 @@ export async function runMethodOnSite(
         }
 
         if (
-          (method === 'ablation_single' || method === 'pb_abd_proposed') &&
+          (method === 'ablation_single' ||
+            method === 'ablation_no_adapt' ||
+            method === 'pb_abd_proposed') &&
           !result.error &&
           (result.contentType?.includes('text/html') ?? false)
         ) {
@@ -155,7 +159,7 @@ export async function runMethodOnSite(
       for (const r of pRuns) allFindings.push(...r.findings);
     }
 
-    if (method === 'pb_abd_proposed') {
+    if (method === 'ablation_no_adapt' || method === 'pb_abd_proposed') {
       const pRuns = await runPersonas({
         browser,
         startUrl: `${baseUrl}/`,
@@ -170,7 +174,9 @@ export async function runMethodOnSite(
           taggedFindings.push({ finding: f, pageUrl: `${baseUrl}/`, personaId: r.personaId });
         }
       }
+    }
 
+    if (method === 'pb_abd_proposed') {
       const adaptive = await runAdaptiveTesting({
         browser,
         origin: summary.origin,
@@ -212,6 +218,7 @@ export function summarizeBenchmark(runs: SingleRunMetrics[]): MethodSummaryStats
     'static_fixed',
     'random_crawler',
     'ablation_single',
+    'ablation_no_adapt',
     'pb_abd_proposed',
   ];
 
@@ -254,7 +261,15 @@ export function formatBenchmarkMarkdown(
 
   const siteRows = sites
     .map((site) => {
-      const cols = (['static_fixed', 'random_crawler', 'ablation_single', 'pb_abd_proposed'] as BenchmarkMethodId[])
+      const cols = (
+        [
+          'static_fixed',
+          'random_crawler',
+          'ablation_single',
+          'ablation_no_adapt',
+          'pb_abd_proposed',
+        ] as BenchmarkMethodId[]
+      )
         .map((m) => {
           const r = runs.filter((x) => x.siteId === site.id && x.method === m);
           const avg = meanStd(r.map((x) => x.recallPct)).mean;
@@ -277,8 +292,8 @@ ${rows}
 
 ## 2. Site Bazlı Hata Yakalama Oranları
 
-| Benchmark Sitesi | Sabit Senaryo | Rastgele Gezgin | Ablasyon (Tek Profil) | Önerilen (PB-ABD) |
-|---|---:|---:|---:|---:|
+| Benchmark Sitesi | Sabit | Rastgele | Ablasyon 1 (Tek Profil) | Ablasyon 2 (6 Profil) | Önerilen (PB-ABD) |
+|---|---:|---:|---:|---:|---:|
 ${siteRows}
 
 ## 3. Yakalama Oranı Karşılaştırma Grafiği
@@ -286,7 +301,7 @@ ${siteRows}
 \`\`\`mermaid
 xychart-beta
     title "Yöntemlere Göre Hata Yakalama Oranı (%)"
-    x-axis ["Sabit", "Rastgele", "Ablasyon", "PB-ABD"]
+    x-axis ["Sabit", "Rastgele", "Ablasyon-1", "Ablasyon-2", "PB-ABD"]
     y-axis "Yakalama Oranı (%)" 0 --> 100
     bar [${summaries.map((s) => s.recallMean).join(', ')}]
 \`\`\`

@@ -29,6 +29,7 @@ export interface CrawlOptions {
   timeoutMs: number;
   userAgent: string;
   runAudits?: boolean;
+  shouldStop?: () => Promise<boolean> | boolean;
   onPage: (ctx: PageAuditContext, counts: { scanned: number; found: number }) => Promise<void>;
   log: (level: 'info' | 'warn' | 'error', message: string) => Promise<unknown> | void;
 }
@@ -66,6 +67,10 @@ export async function crawl(opts: CrawlOptions): Promise<CrawlSummary> {
   const page = await opts.context.newPage();
   try {
     while (queue.length > 0 && scanned < opts.maxPages) {
+      if (opts.shouldStop && (await opts.shouldStop())) {
+        await opts.log('info', 'Tarama iptal edildiği için durduruldu.');
+        break;
+      }
       const { url, depth } = queue.shift()!;
 
       if (!robots.isAllowed(url)) {

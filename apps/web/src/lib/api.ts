@@ -1,4 +1,4 @@
-import type { ScanDetail, ScanSummary } from '@webizci/shared';
+import type { ScanDetail, ScanDiffResult, ScanSummary } from '@webizci/shared';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
@@ -21,6 +21,8 @@ export const api = {
     request<ScanSummary>('/scans', { method: 'POST', body: JSON.stringify(input) }),
   listScans: () => request<ScanSummary[]>('/scans'),
   getScan: (id: string) => request<ScanDetail>(`/scans/${id}`),
+  cancelScan: (id: string) => request<ScanSummary>(`/scans/${id}/cancel`, { method: 'POST' }),
+  getScanDiff: (id: string) => request<ScanDiffResult | null>(`/scans/${id}/diff`),
   eventsUrl: (id: string) => `${API_URL}/scans/${id}/events`,
   reportUrl: (id: string) => `${API_URL}/scans/${id}/report.pdf`,
   evidenceUrl: (scanId: string, evidenceId: string) =>

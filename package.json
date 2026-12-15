@@ -25,7 +25,8 @@
     "dev:worker": "npm run dev -w @webizci/worker",
     "dev:web": "npm run dev -w @webizci/web",
     "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "concurrently": "^9.2.0",

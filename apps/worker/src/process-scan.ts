@@ -23,7 +23,7 @@ import { crawl } from './crawler/crawler';
 import { env } from './env';
 import { createLlmProvider } from './llm';
 import { runPersonas } from './personas';
-import { enrichRecommendation, generateScanPdfReport } from './reporting';
+import { enrichRecommendation, generateScanPdfReport, maskSensitiveData, maskSensitiveText } from './reporting';
 
 const STORAGE_DIR = resolve(__dirname, '../../../storage/scans');
 
@@ -45,16 +45,16 @@ async function saveFinding(
       personaRunId,
       category: enriched.category,
       severity: enriched.severity,
-      title: enriched.title,
-      description: enriched.description,
-      recommendation: enriched.recommendation,
+      title: maskSensitiveText(enriched.title),
+      description: maskSensitiveText(enriched.description),
+      recommendation: maskSensitiveText(enriched.recommendation),
       selector: enriched.selector ?? null,
       evidence: enriched.evidence?.length
         ? {
             create: enriched.evidence.map((e) => ({
               type: e.type,
               path: e.path ?? null,
-              data: (e.data as Prisma.InputJsonValue | undefined) ?? undefined,
+              data: e.data ? (maskSensitiveData(e.data) as Prisma.InputJsonValue) : undefined,
             })),
           }
         : undefined,
@@ -93,6 +93,13 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
   const scan = await prisma.scan.findUnique({ where: { id: scanId } });
   if (!scan) throw new Error(`Tarama bulunamadı: ${scanId}`);
 
+  const isCancelled = async () => {
+    const cur = await prisma.scan.findUnique({ where: { id: scanId }, select: { status: true } });
+    return cur?.status === 'CANCELLED';
+  };
+
+  if (scan.status === 'CANCELLED') return;
+
   await prisma.scan.update({
     where: { id: scanId },
     data: { status: 'RUNNING', startedAt: new Date(), error: null },
@@ -113,6 +120,7 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       delayMs: env.crawlDelayMs,
       timeoutMs: env.crawlTimeoutMs,
       userAgent: env.userAgent,
+      shouldStop: isCancelled,
       log: (level, message) => emit({ type: 'log', level, message }),
 
       onPage: async ({ result, findings, page: pwPage }, counts) => {
@@ -214,6 +222,12 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
         }
       },
     });
+
+    // İptal edildiyse kalan aşamaları atla
+    if (await isCancelled()) {
+      await emit({ type: 'done', status: 'CANCELLED' });
+      return;
+    }
 
     // Site genelinde dış bağlantılar, yönlendirmeler, SEO ve HTTPS denetimleri
     await emit({ type: 'log', level: 'info', message: 'Site geneli teknik denetimler çalışıyor…' });

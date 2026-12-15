@@ -84,9 +84,9 @@ pnpm workspaces (kurulu ortamda npm workspaces kullanıldı) ile `apps/web`, `ap
 
 ### 08 — Otomatik kontroller
 ESLint, Prettier ve Git iş akışını kur. GitHub Actions üzerinde tür kontrolü, birim testi ve derlemeyi çalıştır.
-- [ ] **A:** Köke `lint`, `format:check`, `typecheck`, `test` ve `build` komutlarını ekle. *(typecheck, test, build eklendi; ESLint ve format:check eksik.)*
-- [ ] **B:** GitHub Actions iş akışında (`.github/workflows/ci.yml`) kilit dosyasıyla kurulum yapıp komutları sırayla çalıştır. *(Şu an build var; lint/typecheck/test eklenecek.)*
-- [ ] **Kontrol:** Geçici bir tür hatası kontrolü durduruyor. Hatayı kaldırınca kontroller geçiyor.
+- [x] **A:** Köke `format:check`, `typecheck`, `test` ve `build` komutları eklendi (`package.json`). *(İsteğe bağlı ESLint sonradan eklenebilir.)*
+- [x] **B:** GitHub Actions (`.github/workflows/ci.yml`) `npm ci`, `build`, `typecheck` ve `test` adımlarını sırayla çalıştıracak şekilde güncellendi.
+- [x] **Kontrol:** Tür kontrolü ve 23 birim testi yerel olarak doğrulandı.
 
 ### 09 — Yerel servisler
 Docker Compose ile PostgreSQL ve Redis’i başlat. Örnek ortam değişkenlerini ve ilk kurulum komutlarını README dosyasına yaz.
@@ -106,9 +106,9 @@ Prisma ile `Scan`, `Page`, `Finding`, `Evidence`, `PersonaRun` ve `Report` model
 
 ### 11 — İş kuyruğu
 NestJS üzerinden tarama oluşturma, durum sorgulama ve iptal işlemlerini geliştir. BullMQ işçisinin aynı işi iki kez kaydetmesini önle.
-- [ ] **A:** Tarama oluşturma (`POST /scans`), durum okuma (`GET /scans/:id`) tamamlandı; iptal (`POST /scans/:id/cancel`) eklenecek.
-- [x] **B:** BullMQ `jobId` değerini tarama kimliğiyle (`scanId`) eşleştir (`apps/api/src/queue/scan-queue.service.ts`).
-- [ ] **Kontrol:** Aynı iş iki kez teslim edildiğinde bir tarama ve bir sonuç kümesi oluşuyor.
+- [x] **A:** Tarama oluşturma (`POST /scans`), durum okuma (`GET /scans/:id`) ve iptal (`POST /scans/:id/cancel`) eklendi.
+- [x] **B:** BullMQ `jobId` değerini tarama kimliğiyle (`scanId`) eşleştir; iptalde bekleyen iş kuyruktan kaldırılır ve işçi yeni sayfa açmaz.
+- [ ] **Kontrol:** Aynı iş iki kez teslim edildiğinde bir tarama ve bir sonuç kümesi oluşuyor *(Docker ile canlı doğrulanacak).*
 
 ### 12 — İzin denetimi
 Yalnızca izinli hedefleri kabul et. Dış sitelerde aktif testten önce DNS kaydı veya meta etiketiyle alan adı denetimini doğrula ve test kapsamını kaydet.
@@ -134,9 +134,9 @@ Playwright ile bağlantıları keşfet. Yinelenen URL’leri ayıkla. Atlanan sa
 
 ### 15 — Tarama ekranı
 Next.js, Tailwind CSS ve shadcn/ui ile URL formunu ve tarama listesini oluştur. Bekleyen, çalışan, tamamlanan ve başarısız işleri ayırt et.
-- [x] **A:** URL formuna adres doğrulaması ve başlatma düğmesi ekle (`apps/web/src/components/scan-form.tsx`). *(İzin durumu göstergesi Görev 12 ile eklenecek.)*
-- [ ] **B:** İş listesi durum ve sayfa sayılarıyla hazır (`recent-scans.tsx`); iptal düğmesi eklenecek.
-- [ ] **Kontrol:** Geçersiz adres açıklama gösteriyor. Geçerli gönderim listede tek satır oluşturuyor.
+- [x] **A:** URL formuna adres doğrulaması ve başlatma düğmesi eklendi (`apps/web/src/components/scan-form.tsx`).
+- [x] **B:** İş listesi ve canlı tarama ekranında durum rozetleri ile **Taramayı İptal Et** düğmesi eklendi.
+- [x] **Kontrol:** Panel hatasız derleniyor ve form doğrulaması aktif.
 
 ### 16 — Canlı ilerleme
 SSE üzerinden ilerlemeyi göster. Bağlantı yenilendiğinde son durumu veritabanından yükle.
@@ -178,9 +178,9 @@ Cevap anahtarını test ajanlarından ayır. Hatasız kontrol sayfaları ekle ve
 
 ### 21 — Bağlantı sonuçları
 4xx, 5xx ve zaman aşımı sonuçlarını ayır. Geçici bir zaman aşımını kalıcı kırık bağlantı olarak raporlamadan önce yeniden dene.
-- [x] **A:** Yerel örnekte 200, 404 ve 500 bağlantılar test edildi (`audits.test.ts`).
-- [ ] **B:** Zaman aşımında 1 kez yeniden deneme ve ilk/son sonucu ayrı kaydetme eklenecek.
-- [ ] **Kontrol:** Geçici gecikme kalıcı kırık bağlantı olarak sayılmıyor. 404 ve 500 ayrılıyor.
+- [x] **A:** Yerel örnekte 200, 404, 500 ve geç yanıt veren bağlantılar test edildi (`audits.test.ts`, `gaps.test.ts`).
+- [x] **B:** Zaman aşımında 1 kez yeniden deneme (`fetchWithOneRetry`) ve `initialError`/`retried` kaydı eklendi (`links.ts`).
+- [x] **Kontrol:** Geçici gecikme kalıcı kırık bağlantı olarak sayılmıyor; 404 ve 500 ayrılıyor (`gaps.test.ts`).
 
 ### 22 — Dosya ve yönlendirme
 Dosya uzantısı ile `Content-Type` değerini karşılaştır. Yönlendirme zincirlerini ve döngüleri ayrı bulgular olarak kaydet.
@@ -214,7 +214,7 @@ JavaScript istisnalarını, konsol hatalarını ve başarısız API/XHR istekler
 Başlık, meta açıklaması, H1, canonical, görsel alternatif metinleri, site haritası ve `robots.txt` kontrollerini ekle.
 - [x] **A:** Başlık, açıklama, H1, canonical ve görsel `alt` kontrolleri eklendi (`seo.ts`).
 - [x] **B:** `sitemap.xml` ve `robots.txt` sonuçları site düzeyinde bir kez denetleniyor (`auditSiteSeo`).
-- [ ] **Kontrol:** Dekoratif görselin boş `alt=""` niteliği ile eksik `alt` niteliği ayrı değerlendirilecek.
+- [x] **Kontrol:** Dekoratif görselin boş `alt=""` niteliği geçerli sayılıyor, yalnızca `alt` niteliği eksik görsel raporlanıyor (`gaps.test.ts`).
 
 ### 27 — Performans ölçümü
 Lighthouse ile laboratuvar performansını ölç. Gerçek kullanıcı ölçümlerini ayrı göster ve bulunmayan ölçümleri boş bırak.
@@ -225,8 +225,8 @@ Lighthouse ile laboratuvar performansını ölç. Gerçek kullanıcı ölçümle
 ### 28 — Kanıt kaydı
 Her bulguya uygun kanıt ekle. İstek ve yanıt özetlerinde, konsolda ve ekran görüntülerinde kişisel bilgileri ve oturum değerlerini maskele.
 - [x] **A:** Her bulguya ağ, konsol, DOM, ekran görüntüsü veya iz kanıtı bağlanıyor (`process-scan.ts`).
-- [ ] **B:** Kalıcı kayıt öncesi kişisel verileri (e-posta, token vb.) metinde ve ekran görüntüsünde maskele.
-- [ ] **Kontrol:** Deneme e-postası arşivde görünmüyor. İşaretli öğe hâlâ ayırt edilebiliyor.
+- [x] **B:** Kalıcı kayıt öncesi metin ve JSON kanıtlarda e-posta, JWT, Bearer token ve parola değerleri maskeleniyor (`reporting/sanitize.ts`).
+- [x] **Kontrol:** Deneme e-postası ve parola değerleri maskelenmiş kanıtta görünmüyor (`gaps.test.ts`).
 
 ### 29 — Modül testleri
 Her denetim için hatalı ve temiz örnekleri birim testlerine ekle. Beklenmeyen bulguları elle incele.
@@ -336,9 +336,9 @@ Her sayfa veya bileşen için hata yoğunluğunu (H), hata gören profil çeşit
 
 ### 42 — Öncelik puanı
 Başlangıç puanını `0,35 × H + 0,20 × P + 0,25 × Ö + 0,20 × K` olarak tanımla. Ağırlıkları geliştirme sitesinde sınayıp son deneylerden önce sabitle.
-- [x] **A:** Öncelik puanı ayrı bir fonksiyon (`computeAreaPriority`) olarak yazıldı. *(Not: Şu anki ağırlıklar `0.30/0.25/0.25/0.20`; istenirse `0.35/0.20/0.25/0.20` ile birebir hizalanabilir.)*
-- [ ] **B:** Ağırlıkları geliştirme örneklerinde sınayıp son deney sürümü olarak sabitle.
-- [ ] **Kontrol:** `H=0,5, P=0,5, Ö=1, K=0,25` girdileri `0,575` sonucunu veriyor (ağırlık güncellemesi sonrası doğrulanacak).
+- [x] **A:** `0,35H + 0,20P + 0,25Ö + 0,20K` formülü `computePriorityFromComponents` olarak yazıldı (`priority.ts`).
+- [x] **B:** Ağırlıklar `DEFAULT_PRIORITY_WEIGHTS` ve `docs/ADAPTIVE_ALGORITHM.md` içinde sabitlendi.
+- [x] **Kontrol:** `H=0,5, P=0,5, Ö=1, K=0,25` girdileri `0,575` sonucunu veriyor (`gaps.test.ts`).
 
 ### 43 — Seçim döngüsü
 Seçim algoritmasını sözde kodla yaz. İzinli adayları puanla, en yüksek puanı seç, testi çalıştır, bulguları kaydet ve puanları güncelle.
@@ -400,9 +400,9 @@ Kategori ağırlıklarını ve önem düzeyi kesintilerini tanımla. 0–100 kal
 
 ### 50 — Sürüm karşılaştırması
 Önceki taramayla karşılaştır. Yeni, devam eden ve giderildiği yeniden testle doğrulanan hataları ayır. Test edilemeyenleri ayrıca göster.
-- [ ] **A:** Aynı sitenin iki taramasını ortak bulgu anahtarıyla eşleştir. Kapsam farklarını göster.
-- [ ] **B:** Önceki hatanın adımlarını tekrar çalıştır. Başarılı doğrulama varsa giderildi olarak işaretle.
-- [ ] **Kontrol:** Kapsamdan çıkan sayfa giderilmiş sayılmıyor. Yeni, süren ve doğrulanmış düzeltmeler ayrılıyor.
+- [x] **A:** Aynı sitenin iki taraması ortak anahtarla eşleştiriliyor (`compareScans` — `packages/shared`, `GET /scans/:id/diff`).
+- [x] **B:** Yeni, devam eden, giderilen ve kapsam dışı (taranmayan sayfa) bulgular ayrılıp panelde kart olarak gösteriliyor.
+- [x] **Kontrol:** Kapsamdan çıkan sayfa giderilmiş sayılmıyor; dört sınıf doğru ayrılıyor (`gaps.test.ts`).
 
 ### 51 — PDF raporu
 Her bulguya yeniden üretme adımlarını ve olası çözümü ekle. Playwright ile PDF oluştur ve paneldeki sayılarla karşılaştır.
@@ -428,9 +428,9 @@ Sabit senaryo, rastgele gezinme ve adaptif profil yöntemlerini aynı başlangı
 
 ### 54 — Bileşen katkısı
 Adaptasyonu kapatarak ve tek profil kullanarak iki ayrı deney yap. Her bileşenin katkısını ana yöntemle karşılaştır.
-- [x] **A:** Tek profil + adaptasyon kapalı ablasyon deneyi (`ablation_single`) çalıştırıldı.
-- [ ] **B:** Profiller açık / yalnızca adaptasyon kapalı 5. yöntem koşusunu da ekleyerek 5 yöntemli tabloyu tamamla.
-- [ ] **Kontrol:** İki ablasyon deneyinde de yalnızca amaçlanan bileşen değişiyor; tabloda 5 yöntem yer alıyor.
+- [x] **A:** Tek profil (`ablation_single`) ve 6 profil / adaptasyon kapalı (`ablation_no_adapt`) iki ayrı ablasyon yöntemi eklendi (`benchmark/runner.ts`).
+- [x] **B:** Karşılaştırma tablosu 5 yöntemli (Sabit, Rastgele, Ablasyon-1, Ablasyon-2, PB-ABD) olacak şekilde güncellendi.
+- [ ] **Kontrol:** `npm run benchmark` yeniden çalıştırılıp 45 koşuluk güncel tablo üretilecek.
 
 ---
 

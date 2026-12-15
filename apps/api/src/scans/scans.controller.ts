@@ -6,6 +6,7 @@ import {
   MessageEvent,
   Param,
   Post,
+  Query,
   Res,
   Sse,
   StreamableFile,
@@ -39,6 +40,17 @@ export class ScansController {
   @Get(':id')
   get(@Param('id') id: string) {
     return this.scans.get(id);
+  }
+
+  @Post(':id/cancel')
+  cancel(@Param('id') id: string) {
+    return this.scans.cancel(id);
+  }
+
+  /** Aynı sitenin önceki taramasıyla sürüm karşılaştırması (Görev 50) */
+  @Get(':id/diff')
+  diff(@Param('id') id: string, @Query('against') against?: string) {
+    return this.scans.getDiff(id, against);
   }
 
   /** Üretilen PDF raporunu indirir */

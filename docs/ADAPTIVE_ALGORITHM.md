@@ -10,7 +10,7 @@ $$
 P(a) = w_1 \cdot D(a) + w_2 \cdot V(a) + w_3 \cdot S(a) + w_4 \cdot U(a)
 $$
 
-Varsayılan ağırlıklar: $w_1 = 0.30,\; w_2 = 0.25,\; w_3 = 0.25,\; w_4 = 0.20$ ($\sum w_i = 1$).
+Varsayılan ağırlıklar (Görev 42 ile sabitlenmiştir): $w_1 = 0.35,\; w_2 = 0.20,\; w_3 = 0.25,\; w_4 = 0.20$ ($\sum w_i = 1$).
 
 | Bileşen | Sembol | Formül | Anlamı |
 |---|---|---|---|

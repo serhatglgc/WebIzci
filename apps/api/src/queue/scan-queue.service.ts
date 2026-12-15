@@ -28,6 +28,16 @@ export class ScanQueueService implements OnModuleDestroy {
     );
   }
 
+  /** Kuyrukta bekleyen bir tarama işini kaldırır */
+  async cancel(scanId: string) {
+    const job = await this.queue.getJob(scanId);
+    if (!job) return;
+    const state = await job.getState();
+    if (state === 'waiting' || state === 'delayed') {
+      await job.remove();
+    }
+  }
+
   /** Belirli bir taramanın canlı ilerleme olaylarını yayınlar */
   progress$(scanId: string): Observable<ScanProgressEvent> {
     return new Observable<ScanProgressEvent>((subscriber) => {

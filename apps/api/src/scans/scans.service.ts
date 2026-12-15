@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Evidence, Finding, Page, PersonaRun, Scan } from '@webizci/db';
 import {
+  compareScans,
   computeQualityScore,
   SCAN_LIMITS,
   sortFindingsByPriority,
@@ -9,6 +10,7 @@ import {
   type PageSummary,
   type PersonaRunSummary,
   type ScanDetail,
+  type ScanDiffResult,
   type ScanSummary,
 } from '@webizci/shared';
 import { PrismaService } from '../prisma/prisma.service';
@@ -83,6 +85,71 @@ export class ScansService {
       categoryScores: quality.categories,
       hasReport: scan.reports.length > 0 && existsSync(scan.reports[0].path),
     };
+  }
+
+  async cancel(id: string): Promise<ScanSummary> {
+    const existing = await this.prisma.scan.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Tarama bulunamadı');
+    if (['COMPLETED', 'FAILED', 'CANCELLED'].includes(existing.status)) {
+      return toScanSummary(existing);
+    }
+
+    await this.queue.cancel(id).catch(() => {});
+    const updated = await this.prisma.scan.update({
+      where: { id },
+      data: { status: 'CANCELLED', finishedAt: new Date() },
+    });
+    return toScanSummary(updated);
+  }
+
+  async getDiff(id: string, againstId?: string): Promise<ScanDiffResult | null> {
+    const current = await this.prisma.scan.findUnique({
+      where: { id },
+      include: { pages: true, findings: { include: { page: true } } },
+    });
+    if (!current) throw new NotFoundException('Tarama bulunamadı');
+
+    const previous = againstId
+      ? await this.prisma.scan.findUnique({
+          where: { id: againstId },
+          include: { findings: { include: { page: true } } },
+        })
+      : await this.prisma.scan.findFirst({
+          where: {
+            origin: current.origin,
+            status: 'COMPLETED',
+            createdAt: { lt: current.createdAt },
+          },
+          orderBy: { createdAt: 'desc' },
+          include: { findings: { include: { page: true } } },
+        });
+
+    if (!previous) return null;
+
+    return compareScans({
+      currentScanId: current.id,
+      previousScanId: previous.id,
+      previousCreatedAt: previous.createdAt.toISOString(),
+      currentScore: current.score,
+      previousScore: previous.score,
+      currentPageUrls: current.pages.map((p) => p.url),
+      currentFindings: current.findings.map((f) => ({
+        id: f.id,
+        category: f.category,
+        severity: f.severity,
+        title: f.title,
+        selector: f.selector,
+        pageUrl: f.page?.url ?? null,
+      })),
+      previousFindings: previous.findings.map((f) => ({
+        id: f.id,
+        category: f.category,
+        severity: f.severity,
+        title: f.title,
+        selector: f.selector,
+        pageUrl: f.page?.url ?? null,
+      })),
+    });
   }
 
   async getStatus(id: string) {

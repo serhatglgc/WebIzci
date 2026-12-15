@@ -188,3 +188,99 @@ export function sortFindingsByPriority<
     return (CATEGORY_WEIGHTS[b.category] ?? 0) - (CATEGORY_WEIGHTS[a.category] ?? 0);
   });
 }
+
+export interface DiffFindingInput {
+  id: string;
+  category: FindingCategory;
+  severity: Severity;
+  title: string;
+  selector: string | null;
+  pageUrl: string | null;
+}
+
+export interface ScanDiffResult {
+  currentScanId: string;
+  previousScanId: string;
+  previousCreatedAt: string;
+  scoreDelta: number | null;
+  added: DiffFindingInput[];
+  persisting: DiffFindingInput[];
+  fixed: DiffFindingInput[];
+  outOfScope: DiffFindingInput[];
+}
+
+/** İki tarama arasında aynı bulguyu eşleştirmek için ortak anahtar */
+export function buildFindingKey(f: {
+  category: FindingCategory;
+  title: string;
+  selector: string | null;
+  pageUrl: string | null;
+}): string {
+  const cleanTitle = f.title
+    .replace(/^\[[^\]]+\]\s*/g, '')
+    .replace(/\(\d+\s*adet\)/gi, '')
+    .trim()
+    .toLowerCase();
+  return `${f.category}|${cleanTitle}|${(f.selector ?? '').toLowerCase()}|${(f.pageUrl ?? '').toLowerCase()}`;
+}
+
+/**
+ * Aynı sitenin iki taramasını karşılaştırır (Görev 50):
+ * - added: yeni ortaya çıkan bulgular
+ * - persisting: her iki taramada da devam eden bulgular
+ * - fixed: yeni taramada kapsam içinde taranan sayfada artık görülmeyen (giderilen) bulgular
+ * - outOfScope: önceki bulgunun sayfası yeni taramada hiç taranmadığı için giderildi sayılmayan bulgular
+ */
+export function compareScans(params: {
+  currentScanId: string;
+  previousScanId: string;
+  previousCreatedAt: string;
+  currentScore: number | null;
+  previousScore: number | null;
+  currentFindings: DiffFindingInput[];
+  previousFindings: DiffFindingInput[];
+  currentPageUrls: string[];
+}): ScanDiffResult {
+  const currScope = new Set(params.currentPageUrls);
+  const prevMap = new Map<string, DiffFindingInput>();
+  for (const f of params.previousFindings) prevMap.set(buildFindingKey(f), f);
+
+  const currMap = new Map<string, DiffFindingInput>();
+  for (const f of params.currentFindings) currMap.set(buildFindingKey(f), f);
+
+  const added: DiffFindingInput[] = [];
+  const persisting: DiffFindingInput[] = [];
+  const fixed: DiffFindingInput[] = [];
+  const outOfScope: DiffFindingInput[] = [];
+
+  for (const [key, f] of currMap) {
+    if (prevMap.has(key)) persisting.push(f);
+    else added.push(f);
+  }
+
+  for (const [key, f] of prevMap) {
+    if (currMap.has(key)) continue;
+    // Sayfa yeni taramanın kapsamı dışındaysa giderildi sayma
+    if (f.pageUrl && currScope.size > 0 && !currScope.has(f.pageUrl)) {
+      outOfScope.push(f);
+    } else {
+      fixed.push(f);
+    }
+  }
+
+  const scoreDelta =
+    params.currentScore !== null && params.previousScore !== null
+      ? params.currentScore - params.previousScore
+      : null;
+
+  return {
+    currentScanId: params.currentScanId,
+    previousScanId: params.previousScanId,
+    previousCreatedAt: params.previousCreatedAt,
+    scoreDelta,
+    added,
+    persisting,
+    fixed,
+    outOfScope,
+  };
+}

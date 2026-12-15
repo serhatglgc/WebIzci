@@ -3,13 +3,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Bot, ChevronDown, ChevronRight, Download, ExternalLink, Radio } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bot,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  GitCompare,
+  Radio,
+  Square,
+} from 'lucide-react';
 import {
   computeQualityScore,
   sortFindingsByPriority,
   type FindingCategory,
   type FindingSummary,
   type ScanDetail,
+  type ScanDiffResult,
   type ScanProgressEvent,
   type Severity,
 } from '@webizci/shared';
@@ -53,13 +64,30 @@ export default function ScanPage() {
   const [severityFilter, setSeverityFilter] = useState<Severity | 'ALL'>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<FindingCategory | 'ALL'>('ALL');
   const [expandedEvidence, setExpandedEvidence] = useState<Record<string, boolean>>({});
+  const [diff, setDiff] = useState<ScanDiffResult | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     api
       .getScan(id)
-      .then(setScan)
+      .then((data) => {
+        setScan(data);
+        if (data.status === 'COMPLETED') {
+          api.getScanDiff(id).then(setDiff).catch(() => {});
+        }
+      })
       .catch((err: Error) => setError(err.message));
   }, [id]);
+
+  async function onCancel() {
+    setCancelling(true);
+    try {
+      const updated = await api.cancelScan(id);
+      setScan((prev) => (prev ? { ...prev, status: updated.status } : prev));
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   const finished = scan && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(scan.status);
   useEffect(() => {
@@ -126,13 +154,20 @@ export default function ScanPage() {
         >
           <ArrowLeft className="size-4" /> Yeni tarama
         </Link>
-        {scan.hasReport && (
-          <Button asChild size="sm">
-            <a href={api.reportUrl(scan.id)} target="_blank" rel="noreferrer">
-              <Download className="size-4" /> PDF Raporu İndir
-            </a>
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {!finished && (
+            <Button variant="destructive" size="sm" onClick={onCancel} disabled={cancelling}>
+              <Square className="size-3.5" /> {cancelling ? 'İptal ediliyor…' : 'Taramayı İptal Et'}
+            </Button>
+          )}
+          {scan.hasReport && (
+            <Button asChild size="sm">
+              <a href={api.reportUrl(scan.id)} target="_blank" rel="noreferrer">
+                <Download className="size-4" /> PDF Raporu İndir
+              </a>
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Üst özet + Kalite puanı */}
@@ -179,6 +214,42 @@ export default function ScanPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Sürüm karşılaştırması (Görev 50) */}
+      {diff && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <GitCompare className="size-4 text-primary" /> Önceki Tarama ile Karşılaştırma
+            </CardTitle>
+            <CardDescription>
+              Önceki tarama: {new Date(diff.previousCreatedAt).toLocaleString('tr-TR')}
+              {diff.scoreDelta !== null &&
+                ` · Puan farkı: ${diff.scoreDelta >= 0 ? `+${diff.scoreDelta}` : diff.scoreDelta}`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-4 text-sm">
+            <div className="rounded-lg border p-3">
+              <div className="text-xs text-muted-foreground">Yeni Hata</div>
+              <div className="text-2xl font-bold text-destructive">{diff.added.length}</div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-xs text-muted-foreground">Devam Eden</div>
+              <div className="text-2xl font-bold text-amber-600">{diff.persisting.length}</div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-xs text-muted-foreground">Giderilen</div>
+              <div className="text-2xl font-bold text-emerald-600">{diff.fixed.length}</div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-xs text-muted-foreground">Kapsam Dışı</div>
+              <div className="text-2xl font-bold text-muted-foreground">
+                {diff.outOfScope.length}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Kategori grafikleri */}
       <Card>

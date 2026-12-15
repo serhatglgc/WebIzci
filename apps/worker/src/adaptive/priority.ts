@@ -10,11 +10,31 @@ export interface PriorityWeights {
 }
 
 export const DEFAULT_PRIORITY_WEIGHTS: PriorityWeights = {
-  w1: 0.3,
-  w2: 0.25,
+  w1: 0.35,
+  w2: 0.2,
   w3: 0.25,
   w4: 0.2,
 };
+
+/**
+ * Normalize (0–1) bileşenlerden öncelik puanı hesaplar (Görev 42):
+ * P = 0.35·H + 0.20·P + 0.25·Ö + 0.20·K
+ */
+export function computePriorityFromComponents(
+  h: number,
+  p: number,
+  o: number,
+  k: number,
+  weights: PriorityWeights = DEFAULT_PRIORITY_WEIGHTS,
+): number {
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+  const raw =
+    weights.w1 * clamp(h) +
+    weights.w2 * clamp(p) +
+    weights.w3 * clamp(o) +
+    weights.w4 * clamp(k);
+  return Number(raw.toFixed(4));
+}
 
 export const SEVERITY_WEIGHT: Record<Severity, number> = {
   CRITICAL: 1.0,
@@ -66,11 +86,13 @@ export function computeAreaPriority(
 
   const unexplored = 1 / (1 + Math.max(0, area.visits));
 
-  const score =
-    weights.w1 * bugDensity +
-    weights.w2 * personaDiversity +
-    weights.w3 * severityScore +
-    weights.w4 * unexplored;
+  const score = computePriorityFromComponents(
+    bugDensity,
+    personaDiversity,
+    severityScore,
+    unexplored,
+    weights,
+  );
 
   return {
     url: area.url,

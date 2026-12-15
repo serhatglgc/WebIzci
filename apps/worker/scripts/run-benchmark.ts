@@ -15,6 +15,7 @@ const METHODS: BenchmarkMethodId[] = [
   'static_fixed',
   'random_crawler',
   'ablation_single',
+  'ablation_no_adapt',
   'pb_abd_proposed',
 ];
 

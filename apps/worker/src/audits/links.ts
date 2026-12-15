@@ -6,13 +6,38 @@ export interface LinkCheckResult {
   statusCode: number | null;
   redirectChain: string[];
   isLoop: boolean;
+  retried: boolean;
+  initialError: string | null;
   error: string | null;
 }
 
 const MAX_REDIRECTS = 10;
 
+async function fetchWithOneRetry(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<{ res?: Response; retried: boolean; initialError: string | null; error: string | null }> {
+  let initialError: string | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      return { res, retried: attempt > 0, initialError, error: null };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (attempt === 0) {
+        initialError = msg;
+        continue;
+      }
+      return { retried: true, initialError, error: msg };
+    }
+  }
+  return { retried: true, initialError, error: initialError };
+}
+
 /**
  * Bir URL'yi yönlendirmeleri adım adım izleyerek kontrol eder.
+ * - Zaman aşımı / geçici ağ hatalarında kalıcı kırık bağlantı saymadan önce 1 kez yeniden dener
  * - Yönlendirme döngüsünü (loop) tespit eder
  * - Uzun yönlendirme zincirlerini (≥ 3 atlama) raporlar
  * - 4xx / 5xx veya zaman aşımı hatalarını yakalar
@@ -26,35 +51,55 @@ export async function checkUrlWithRedirects(
   const visited = new Set<string>([targetUrl]);
   let current = targetUrl;
   let method: 'HEAD' | 'GET' = 'HEAD';
+  let retried = false;
+  let initialError: string | null = null;
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    let res: Response;
-    try {
-      res = await fetch(current, {
-        method,
-        redirect: 'manual',
-        headers: { 'User-Agent': opts.userAgent },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      // Bazı sunucular HEAD'i reddeder; GET ile tekrar dene
-      if (method === 'HEAD' && (res.status === 405 || res.status === 403 || res.status === 501)) {
-        method = 'GET';
-        res = await fetch(current, {
-          method: 'GET',
-          redirect: 'manual',
-          headers: { 'User-Agent': opts.userAgent },
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-      }
-    } catch (err) {
+    let attempt = await fetchWithOneRetry(
+      current,
+      { method, redirect: 'manual', headers: { 'User-Agent': opts.userAgent } },
+      timeoutMs,
+    );
+    if (attempt.retried) retried = true;
+    if (attempt.initialError && !initialError) initialError = attempt.initialError;
+
+    if (!attempt.res) {
       return {
         url: targetUrl,
         finalUrl: current,
         statusCode: null,
         redirectChain: chain,
         isLoop: false,
-        error: err instanceof Error ? err.message : String(err),
+        retried,
+        initialError,
+        error: attempt.error ?? 'Ağ hatası',
       };
+    }
+
+    let res = attempt.res;
+    // Bazı sunucular HEAD'i reddeder; GET ile tekrar dene
+    if (method === 'HEAD' && (res.status === 405 || res.status === 403 || res.status === 501)) {
+      method = 'GET';
+      attempt = await fetchWithOneRetry(
+        current,
+        { method: 'GET', redirect: 'manual', headers: { 'User-Agent': opts.userAgent } },
+        timeoutMs,
+      );
+      if (attempt.retried) retried = true;
+      if (attempt.initialError && !initialError) initialError = attempt.initialError;
+      if (!attempt.res) {
+        return {
+          url: targetUrl,
+          finalUrl: current,
+          statusCode: null,
+          redirectChain: chain,
+          isLoop: false,
+          retried,
+          initialError,
+          error: attempt.error ?? 'Ağ hatası',
+        };
+      }
+      res = attempt.res;
     }
 
     const location = res.headers.get('location');
@@ -69,6 +114,8 @@ export async function checkUrlWithRedirects(
           statusCode: res.status,
           redirectChain: chain,
           isLoop: false,
+          retried,
+          initialError,
           error: `Geçersiz Location başlığı: ${location}`,
         };
       }
@@ -81,6 +128,8 @@ export async function checkUrlWithRedirects(
           statusCode: res.status,
           redirectChain: chain,
           isLoop: true,
+          retried,
+          initialError,
           error: 'Yönlendirme döngüsü tespit edildi',
         };
       }
@@ -97,6 +146,8 @@ export async function checkUrlWithRedirects(
       statusCode: res.status,
       redirectChain: chain,
       isLoop: false,
+      retried,
+      initialError,
       error: null,
     };
   }
@@ -107,6 +158,8 @@ export async function checkUrlWithRedirects(
     statusCode: null,
     redirectChain: chain,
     isLoop: true,
+    retried,
+    initialError,
     error: `Çok fazla yönlendirme (>${MAX_REDIRECTS})`,
   };
 }
