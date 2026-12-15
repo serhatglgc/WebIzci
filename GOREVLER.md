@@ -1,215 +1,493 @@
-# Bitirme Projesi: Yapay Zekâ Destekli Otonom Web Kalite ve Hata Denetim Sistemi
+# Webİzci | Ayrıntılı Görev Planı
 
-Kaynak: [Web_Kalite_Denetim_Bitirme_Projesi.docx](file:///c:/Users/serha/Desktop/Webİzci/Web_Kalite_Denetim_Bitirme_Projesi.docx)
+62 ana görev, 124 uygulama adımı ve 62 kabul kontrolü. Görev numaraları ilk plandaki sırayı korur. 62. görev isteğe bağlıdır.
 
----
+> **Durum özeti (15.12.2026):** Çekirdek sistem (Faz 1–7) geliştirildi, 18/18 birim/entegrasyon testi ve 36 koşuluk benchmark tamamlandı. Eksik kalan belge (Faz 0, Faz 8), Docker canlı doğrulaması ve ek ince ayarlar aşağıda açıkça işaretlenmiştir.
 
-## ✅ Onaylanan Kapsam (15.12.2026)
+## Nasıl ilerleyeceksin?
 
-Kullanıcı yalnızca URL girer; sistem otomatik olarak:
+Her görevde **A** ve **B** adımlarını sırayla tamamla. **Kontrol** satırındaki koşulu doğruladıktan sonra son kutuyu işaretle. Belge görevlerinde ilgili çıktıyı incelemen yeterli.
 
-| # | Özellik | İlgili faz |
-|---|---------|-----------|
-| 1 | 🔗 Kırık bağlantıları tespit eder | Faz 2 |
-| 2 | 🎨 Görsel ve tasarımsal hataları bulur | Faz 3 |
-| 3 | 📱 Mobil uyumluluğu kontrol eder | Faz 3 (+ Faz 4 mobil profil) |
-| 4 | ⚡ Performans ve SEO analizi yapar | Faz 2 |
-| 5 | 🤖 Sanal kullanıcılarla siteyi test eder | Faz 4 |
-| 6 | 🧠 Yapay zekâyla yeni test senaryoları üretir | Faz 5 |
-| 7 | 📊 Hataları önem derecesine göre sıralar ve çözüm önerisi sunar | Faz 6 |
+Kontrol başarısızsa beklenen sonucu, gerçekleşen sonucu ve kanıt yolunu kaydet. Düzeltmeyi aynı örnekle yeniden dene. Bağımsız işlere devam edebilirsin.
 
-> [!NOTE]
-> "Çözüm önerisi", hatanın nedenini ve nasıl giderileceğini anlatan **metinsel rehberdir**. Raporda belirtilen "kod düzeltmesi üretmeyecek, siteyi değiştirmeyecek" sınırı korunur; öneri raporuna bu ayrım bir cümleyle eklenmelidir.
+Deney hedefleri ve örnek ayarlar başlangıç önerileridir. Danışman kararlarını ve değişiklikleri tarihleriyle kaydet. Tez notlarını ilk haftadan itibaren biriktir.
 
----
+## Teslim sırası
 
-## 1. Dosya İncelemesi
+| Hafta | Görev | Faz sonunda beklenen çıktı |
+|---|---|---|
+| 1–2 | 01–06 | Gereksinimler ve deney protokolü |
+| 3–5 | 07–17 | Canlı tarama paneli |
+| 6–8 | 18–29 | Test siteleri ve teknik bulgular |
+| 9–10 | 30–34 | Görsel ve erişilebilirlik kanıtları |
+| 11–14 | 35–40 | Sanal kullanıcıların eylem kayıtları |
+| 15–17 | 41–47 | Adaptif seçim ve yeniden test |
+| 18–19 | 48–51 | Karşılaştırma ekranı ve PDF |
+| 20–21 | 52–58 | Deney tabloları ve grafikler |
+| 22 | 59–61 | Tez, kurulum kılavuzu ve demo |
 
-### Güçlü yönler
-- Amaç net: sadece URL ile, kaynak kod gerektirmeden denetim.
-- Özgün katkı tanımlı: **profil tabanlı adaptif hata keşif algoritması**.
-- Ölçülebilir değerlendirme metrikleri var (hata yakalama oranı, yanlış alarm, kapsam, süre).
-- Kapsam dışı kalanlar ve etik sınır (izinli ortamlar) belirtilmiş.
-- Hazır araçlar (Playwright, Lighthouse, axe-core) kullanıldığı için yapılabilir.
-
-### Düzeltilmesi / eklenmesi gerekenler
-
-| # | Sorun | Öneri |
-|---|-------|-------|
-| 1 | Başlıkta yazım hatası: **"WebKalite"** | "Web Kalite" olarak düzeltilmeli |
-| 2 | **Literatür / benzer çalışmalar** bölümü yok | Lighthouse, axe, Mabl, Testim, Applitools, QA Wolf, browser-use, LLM tabanlı GUI test makaleleriyle karşılaştırma tablosu eklenmeli |
-| 3 | **Değerlendirme için "doğru cevap" (ground truth) belirsiz** | Hataları bilinçli olarak eklenmiş (seeded bug) test siteleri oluşturulmalı; aksi halde yakalama/yanlış alarm oranı hesaplanamaz |
-| 4 | Karşılaştırma yalnızca "sabit senaryolu testler" | En az 2 temel yöntem (baseline): sabit senaryo + rastgele gezinen tarayıcı (random crawler) |
-| 5 | Algoritma sözel anlatılmış | Önceliklendirme formülü / sözde kod (pseudocode) olarak tanımlanmalı |
-| 6 | Sayısal hedef yok | Örn. "seeded hataların ≥%80'i", "yanlış alarm ≤%15", "orta ölçekli site < 10 dk" |
-| 7 | Kapsam tek kişi ve 5 ay için çok geniş | Chrome eklentisi ve bazı kullanıcı profilleri **opsiyonel (stretch goal)** olarak işaretlenmeli |
-| 8 | Etik/hukuki konular kısa | robots.txt'e uyum, istek hızı sınırlama, sahiplik doğrulama (meta etiket/DNS), form gönderimi kısıtları |
-| 9 | Zaman planı tablosu ve risk analizi yok | Gantt benzeri tablo + risk/önlem tablosu eklenmeli |
-| 10 | Yapay zekâ seçimi belirsiz ("yerel model veya API") | Hem yerel (Ollama vb.) hem API destekleyen soyut bir LLM katmanı; maliyet ve gizlilik gerekçesi yazılmalı |
+**Öncelik ve kapsam:** İlk üç profili önce tamamla. Süre daralırsa 39. görevi ertele ve kapsam değişikliğini deney raporuna yaz. Aktif testleri izinli ortamlarda, örnek verilerle yürüt.
 
 ---
 
-## 2. Teknoloji Yığını (onaylı) ve Mimari
+## 1. hafta / Proje önerisi ve literatür — FAZ 0 • GÖREV 01–03
 
-| Alan | Teknoloji | Projedeki görevi |
-|------|-----------|------------------|
-| Frontend | Next.js + TypeScript | Panel, URL girişi, sonuç ekranları |
-| Tasarım | Tailwind CSS + shadcn/ui | Hazır bileşenler (tablo, kart, sekme, grafik) |
-| Backend | Node.js + NestJS | REST API, modüler yapı (Scan, Finding, Report, Persona) |
-| Veritabanı | PostgreSQL | Taramalar, bulgular, kanıtlar |
-| ORM | Prisma | Şema, migration, tip güvenli sorgular |
-| Tarayıcı otomasyonu | Playwright | Gezinme, sanal kullanıcılar, ekran görüntüsü |
-| Performans | Lighthouse | Core Web Vitals, SEO, best practices |
-| Erişilebilirlik | axe-core | WCAG 2.1 AA denetimi |
-| İş kuyruğu | BullMQ + Redis | Paralel tarama işçileri, yeniden deneme |
-| Yapay zekâ | Ollama + isteğe bağlı API | Senaryo üretimi, ajan kararları, çözüm açıklamaları |
-| Canlı ilerleme | SSE | NestJS `@Sse()` → panelde canlı tarama akışı |
-| PDF | Playwright | Rapor sayfasını `page.pdf()` ile PDF'e çevirme |
-| Dağıtım | Docker | Docker Compose: web, api, worker, postgres, redis, ollama |
+### 01 — Öneri raporu
+Başlıktaki “WebKalite” yazımını “Web Kalite” olarak düzelt. Proje önerisine yöntem, değerlendirme, risk ve zaman planını ekle.
+- [ ] **A:** Başlığı ve amacı düzelt. Kaynak kod gerektirmeyen denetimin sınırlarını yaz.
+- [ ] **B:** Yöntem, deney, takvim ve risk bölümlerine birer somut çıktı ekle.
+- [ ] **Kontrol:** Raporda her hedefin ölçümü ve teslim haftası bulunuyor.
 
-```mermaid
-flowchart LR
-  UI["Next.js + shadcn/ui Panel"] -->|REST + SSE| API["NestJS API"]
-  EXT["Chrome Eklentisi (opsiyonel)"] --> API
-  API --> Q["İş Kuyruğu (BullMQ + Redis)"]
-  Q --> W["Tarama İşçileri (Playwright)"]
-  W --> TECH["Teknik Denetim Modülleri"]
-  W --> VIS["Görsel Denetim + axe-core"]
-  W --> PERS["Sanal Kullanıcı Ajanları"]
-  PERS --> LLM["LLM Katmanı (yerel / API)"]
-  W --> LH["Lighthouse"]
-  W --> DB[("PostgreSQL")]
-  W --> FS["Ekran Görüntüleri / İzler"]
-  DB --> REP["Puanlama + PDF Rapor"]
-```
+### 02 — Kaynak taraması
+Otomatik web testi, yapay zekâ ajanları ve erişilebilirlik üzerine 10–15 kaynak incele. Her çalışma için yöntem, veri kümesi ve sınırlılıkları kaydet.
+- [ ] **A:** Üç araştırma konusuna göre 10–15 makale veya teknik belge seç.
+- [ ] **B:** Kaynak çizelgesine bağlantı, yıl, yöntem, veri kümesi ve sınırlılık gir.
+- [ ] **Kontrol:** Her özgünlük iddiası bir kaynakla karşılaştırılıyor veya hipotez olarak etiketleniyor.
+
+### 03 — Araç karşılaştırması
+Lighthouse, axe-core, Mabl, Testim, Applitools, QA Wolf ve browser-use araçlarını profil desteği, test üretimi ve kanıt sunumu açısından karşılaştır.
+- [ ] **A:** Yedi aracı satırlara, profilleri, test üretimini ve kanıt türlerini sütunlara yerleştir.
+- [ ] **B:** Her hücreye dayanak bağlantısı ekle. Doğrulayamadığın özelliği “belirsiz” yaz.
+- [ ] **Kontrol:** Tabloda yedi araç ve Webİzci için aynı ölçütler kullanılıyor.
 
 ---
 
-## 3. Görev Listesi (22 hafta)
+## 2. hafta / Gereksinimler ve başarı ölçütleri — FAZ 0 • GÖREV 04–06
 
-### Faz 0 — Hazırlık ve Literatür (Hafta 1–2)
-- [ ] Öneri raporundaki düzeltmeleri yap (bkz. Bölüm 1)
-- [ ] Literatür taraması: en az 10–15 kaynak (otomatik web testi, LLM ajanlı GUI testi, erişilebilirlik denetimi)
-- [ ] Benzer araçlarla karşılaştırma tablosu
-- [ ] Gereksinim dokümanı: fonksiyonel / fonksiyonel olmayan gereksinimler
-- [ ] Hata taksonomisi: kategori (teknik, görsel, erişilebilirlik, UX) + önem derecesi (kritik/yüksek/orta/düşük)
-- [ ] Sayısal başarı kriterlerini belirle ve danışmanla onayla
+### 04 — Gereksinim listesi
+İşlevsel gereksinimleri ve hız, gizlilik, güvenilirlik gibi kalite koşullarını yaz. Her gereksinime bir kabul testi bağla.
+- [ ] **A:** URL girişi, tarama, iptal ve rapor için benzersiz gereksinim kodları ver.
+- [ ] **B:** Her kodun yanına önkoşulu, işlemi, beklenen sonucu ve test kimliğini yaz.
+- [ ] **Kontrol:** Örneğin iptal testi, durdurma onayından sonra açılan sayfa sayısını sıfır olarak tanımlıyor.
 
-**Teslim:** Gereksinim dokümanı, literatür özeti, hata taksonomisi
+### 05 — Hata sınıfları
+Hataları teknik, görsel, erişilebilirlik ve kullanıcı deneyimi başlıklarına ayır. Kritik, yüksek, orta ve düşük önem düzeylerine birer örnek ver.
+- [ ] **A:** Kategori ile önem düzeyini ayrı alanlarda tut. Kullanıcı görevine olan etkiyi tanımla.
+- [ ] **B:** Dört önem düzeyi için birer örnek ve sınırda kalan durumlar için karar kuralı yaz.
+- [ ] **Kontrol:** Aynı örtüşme, işlemi engellediğinde ve yalnızca dekoru etkilediğinde farklı sınıflanıyor.
 
-### Faz 1 — Altyapı (Hafta 3–5)
-- [x] Monorepo kurulumu (pnpm workspaces: `apps/web` (Next.js), `apps/api` (NestJS), `apps/worker` (BullMQ + Playwright), `packages/shared` (ortak tipler), `packages/db` (Prisma))
-- [~] TypeScript, ESLint, Prettier, Git akışı, CI (GitHub Actions) — *ESLint eksik*
-- [x] Docker Compose: PostgreSQL + Redis + Ollama
-- [x] Veritabanı şeması (Prisma): `Scan`, `Page`, `Finding`, `Evidence`, `PersonaRun`, `Report`
-- [x] İş kuyruğu (BullMQ) ve tarama işçisi iskeleti
-- [x] Crawler: aynı alan adı sınırı, derinlik/sayfa limiti, robots.txt, hız sınırlama
-- [x] Next.js panel iskeleti: URL girişi, tarama listesi
-- [x] Canlı ilerleme (SSE)
-
-**Kabul:** URL girilince sayfalar keşfedilip veritabanına kaydediliyor, panelde canlı görünüyor.
-*(Kod hazır ve derleniyor; PostgreSQL + Redis ile uçtan uca test, Docker kurulduktan sonra yapılacak.)*
-
-### Faz 2 — Teknik Denetimler (Hafta 6–8)
-- [x] Kırık bağlantılar (4xx/5xx, zaman aşımı)
-- [x] Uzantı ↔ Content-Type uyuşmazlığı
-- [x] HTTP/HTTPS: karışık içerik, HSTS, sertifika, HTTP→HTTPS yönlendirme
-- [x] Yönlendirme zinciri ve döngüleri
-- [x] Çerezler: `Secure`, `HttpOnly`, `SameSite` eksikleri
-- [x] Tarayıcı depolaması (localStorage/sessionStorage) incelemesi
-- [x] Konsol JavaScript hataları ve yakalanmamış istisnalar
-- [x] Başarısız API/XHR istekleri
-- [x] SEO: title, meta description, h1, canonical, alt, sitemap, robots
-- [x] Lighthouse entegrasyonu (performans, Core Web Vitals)
-- [x] Her bulgu için kanıt kaydı (istek/yanıt, konsol çıktısı, ekran görüntüsü)
-- [x] Modüller için birim testleri
-
-**Kabul:** Her modül, hazırlanan test sayfasındaki ilgili hatayı yakalıyor.
-
-### Faz 3 — Görsel ve Erişilebilirlik Denetimi (Hafta 9–10)
-- [x] Farklı viewport'larda (mobil/tablet/masaüstü) ekran görüntüsü
-- [x] DOM bounding-box analizi: yatay taşma, öğe örtüşmesi, ekran dışı öğeler
-- [x] Küçük dokunma hedefleri, okunamayan yazı boyutu
-- [x] axe-core entegrasyonu (WCAG 2.1 AA)
-- [x] Hatalı öğenin ekran görüntüsünde işaretlenmesi (highlight)
-- [ ] (Opsiyonel) Çok modlu LLM ile ekran görüntüsü yorumlama
-
-### Faz 4 — Sanal Kullanıcı Ajanları (Hafta 11–14)
-- [x] LLM soyutlama katmanı (yerel model + API, aynı arayüz)
-- [x] Sayfa durum özeti çıkarımı (etkileşimli öğeler, erişilebilirlik ağacı) — LLM'e gönderilecek kompakt format
-- [x] Eylem kümesi: tıkla, yaz, kaydır, geri, sekme (Tab), bekle
-- [x] Profil tanımları (parametrik):
-  - [x] Acemi (rastgele keşif, yanlış yerlere tıklama)
-  - [x] Sabırsız (kısa bekleme, çift tıklama, erken geri dönme)
-  - [x] Dikkatsiz (hatalı/boş form girişleri)
-  - [x] Mobil (dokunmatik, küçük ekran)
-  - [x] Klavye kullanıcısı (yalnızca Tab/Enter, odak takibi)
-  - [x] Yavaş bağlantı (ağ kısıtlama / throttling)
-- [x] Her profil için ayrı tarayıcı bağlamı (browser context) ve paralel çalıştırma
-- [x] Güvenlik kısıtları: ödeme/silme gibi yıkıcı eylemleri engelleme, izinli mod
-- [x] Ajan eylem izinin (trace) kaydı ve tekrar oynatma
-
-**Kabul:** 6 profil aynı siteyi bağımsız gezip bulgularını kanıtlı kaydediyor.
-
-### Faz 5 — Adaptif Test ve Özgün Algoritma (Hafta 15–17) ⭐
-- [x] Algoritmanın formal tanımı (sözde kod + formül). Örnek öncelik puanı:
-  `öncelik(alan) = w1·hata_yoğunluğu + w2·profil_çeşitliliği + w3·önem + w4·keşfedilmemişlik`
-- [x] LLM ile sayfa yapısından test senaryosu üretimi
-- [x] Bulgu geldiğinde yeni senaryo planlama (geri besleme döngüsü)
-- [x] Hataları farklı profillerle yeniden sınama (doğrulama → yanlış alarmı azaltma)
-- [x] Bulgu tekilleştirme (aynı hatanın farklı sayfalarda tekrarı)
-- [x] Bütçe kontrolü (maks. adım, süre, LLM çağrı sayısı)
-
-### Faz 6 — Puanlama, Raporlama ve Arayüz (Hafta 18–19)
-- [x] Kalite puanı formülü (kategori ağırlıklı, 0–100)
-- [x] Önem derecesi sıralaması (kritik → düşük; etkilenen sayfa/profil sayısıyla ağırlıklı)
-- [x] Çözüm önerisi üretimi: her hata türü için kural tabanlı şablon (ör. eksik `alt` → "görsele açıklayıcı alt metin ekleyin") + LLM ile bağlama özel açıklama ve ilgili kaynak (WCAG, MDN, web.dev) bağlantısı
-- [x] Panel: özet, kategori grafikleri, hata listesi (filtre/sıralama), kanıt görüntüleyici
-- [x] Profil bazlı sonuç sekmeleri
-- [x] PDF rapor üretimi (Playwright `page.pdf()` ile)
-- [ ] (Opsiyonel) Chrome eklentisi: aktif sekmeyi tek tıkla denetime gönderme
-- [ ] (Opsiyonel) Site sahipliği doğrulama
-
-### Faz 7 — Deneysel Değerlendirme (Hafta 20–21)
-- [x] **Benchmark seti:** 3 test sitesi (`ecommerce`, `portal`, `saas`), toplam 43 bilinen hata (seeded bugs) = ground truth
-- [ ] Gerçek dünya örneklemi: izinli / açık kaynak demo siteler (ör. OWASP Juice Shop, demo e-ticaret siteleri)
-- [x] Karşılaştırılacak yöntemler:
-  - [x] Sabit senaryolu test
-  - [x] Rastgele gezinen tarayıcı
-  - [x] Önerilen adaptif profil tabanlı yöntem
-  - [x] (Ablasyon) adaptasyon kapalı / tek profil
-- [x] Metrikler: yakalama oranı (recall), yanlış alarm oranı, kapsam (ziyaret edilen durum/öğe), süre, LLM maliyeti
-- [x] Her deneyi ≥3 kez çalıştır, ortalama ± std raporla
-- [x] Sonuç tabloları ve grafikler (`docs/BENCHMARK_RESULTS.md`)
-
-### Faz 8 — Tez ve Sunum (Hafta 22 + süreç boyunca)
-- [ ] Bitirme tezi: Giriş, Literatür, Yöntem, Sistem Tasarımı, Deneyler, Sonuç, Gelecek Çalışmalar
-- [ ] Kurulum ve kullanım kılavuzu (README)
-- [ ] Demo videosu (3–5 dk)
-- [ ] Sunum slaytları + canlı demo provası
+### 06 — Deney protokolü
+Deney hedeflerini danışmanla netleştir. Önerilen hedefler en az %80 hata yakalama, en fazla %15 yanlış bulgu payı ve 30 sayfalık denetimi 10 dakikadan kısa sürede tamamlama. Donanım ve test bütçesini kaydet.
+- [ ] **A:** Denetlenecek 30 sayfayı, makineyi, tarayıcıyı ve süre başlangıcını tanımla.
+- [ ] **B:** %80 yakalama, en fazla %15 yanlış bulgu ve 10 dakika altı süre hedeflerini danışmana sun.
+- [ ] **Kontrol:** Onaylanan ve bekleyen kararlar tarihleriyle ayrı kaydedilmiş. Hedefler sonuç gibi sunulmamış.
 
 ---
 
-## 4. Zaman Çizelgesi
+## 3. hafta / Geliştirme ortamı — FAZ 1 • GÖREV 07–10
 
-| Ay | Haftalar | Faz | Kilometre taşı |
-|----|----------|-----|----------------|
-| 1 | 1–5 | Hazırlık + Altyapı | Tarama iskeleti çalışıyor |
-| 2 | 6–10 | Teknik + Görsel denetim | Statik denetim MVP'si |
-| 3 | 11–14 | Sanal kullanıcı ajanları | 6 profil çalışıyor |
-| 4 | 15–19 | Adaptif algoritma + Raporlama | Uçtan uca sistem |
-| 5 | 20–22 | Değerlendirme + Tez | Deney sonuçları, tez teslimi |
+### 07 — Çalışma alanı
+pnpm workspaces (kurulu ortamda npm workspaces kullanıldı) ile `apps/web`, `apps/api`, `apps/worker` ve ortak paketleri oluştur. Ortak TypeScript ayarlarını tanımla.
+- [x] **A:** Kök dizinde workspace yapılandırmasını (`package.json` workspaces + `tsconfig.base.json`) oluştur. *(Not: pnpm kurulu olmadığı için npm workspaces kullanıldı.)*
+- [x] **B:** Ortak `ScanStatus` tipini `@webizci/shared` paketinden web, api ve worker içine aktar.
+- [x] **Kontrol:** Temiz kurulumdan sonra üç uygulama aynı tipi kullanarak derleniyor (`npm run build`).
 
-## 5. Riskler ve Önlemler
+### 08 — Otomatik kontroller
+ESLint, Prettier ve Git iş akışını kur. GitHub Actions üzerinde tür kontrolü, birim testi ve derlemeyi çalıştır.
+- [ ] **A:** Köke `lint`, `format:check`, `typecheck`, `test` ve `build` komutlarını ekle. *(typecheck, test, build eklendi; ESLint ve format:check eksik.)*
+- [ ] **B:** GitHub Actions iş akışında (`.github/workflows/ci.yml`) kilit dosyasıyla kurulum yapıp komutları sırayla çalıştır. *(Şu an build var; lint/typecheck/test eklenecek.)*
+- [ ] **Kontrol:** Geçici bir tür hatası kontrolü durduruyor. Hatayı kaldırınca kontroller geçiyor.
 
-| Risk | Önlem |
-|------|-------|
-| LLM maliyeti / yavaşlığı | Kompakt DOM özeti, önbellek, yerel model seçeneği, çağrı bütçesi |
-| LLM'in kararsız/halüsinasyonlu çıktıları | JSON şema doğrulama, geçersiz eylemleri reddetme, yeniden sınama |
-| Bot korumaları (CAPTCHA, WAF) | Kapsam dışı olarak belirt; yalnızca izinli siteler |
-| Kapsamın taşması | Önce MVP (Faz 1–3), eklenti ve ek profiller opsiyonel |
-| Değerlendirmenin zayıf kalması | Seeded-bug benchmark'ını erken (Faz 2'de) hazırlamaya başla |
-| Hedef siteye zarar verme | Okuma ağırlıklı mod, yıkıcı eylem kara listesi, hız sınırlama |
+### 09 — Yerel servisler
+Docker Compose ile PostgreSQL ve Redis’i başlat. Örnek ortam değişkenlerini ve ilk kurulum komutlarını README dosyasına yaz.
+- [x] **A:** `docker-compose.yml` dosyasında PostgreSQL ve Redis servislerini tanımla. *(Redis healthcheck eklenebilir.)*
+- [x] **B:** Veritabanı için kalıcı disk (`pgdata`, `redisdata`) tanımla. `.env.example` içine yalnızca örnek değerler yaz.
+- [ ] **Kontrol:** Servisler yeniden başladığında örnek kayıt korunuyor ve Redis bağlantısı kuruluyor. *(Docker kurulduktan sonra doğrulanacak.)*
 
-> [!TIP]
-> Benchmark test sitelerini Faz 2 sırasında hazırlamaya başlarsanız, her modülü geliştirirken aynı zamanda test edebilir ve Faz 7'de zaman kazanırsınız.
+### 10 — Veri modeli
+Prisma ile `Scan`, `Page`, `Finding`, `Evidence`, `PersonaRun` ve `Report` modellerini ilişkilendir. Boş veritabanında ilk geçişi ve örnek kaydı doğrula.
+- [x] **A:** `Scan` ile `Page` ve `PersonaRun` ilişkilerini kur; `Finding` kayıtlarını `Evidence` kayıtlarına bağla (`packages/db/prisma/schema.prisma`).
+- [ ] **B:** `Report` kaydına sürüm alanı ekle ve ilk Prisma geçişini (`prisma migrate dev`) oluştur.
+- [ ] **Kontrol:** Boş veritabanına geçiş uygulanıyor. Örnek rapordan ilgili sayfa ve kanıta ulaşılabiliyor.
+
+---
+
+## 4. hafta / İzinli sayfa keşfi — FAZ 1 • GÖREV 11–14
+
+### 11 — İş kuyruğu
+NestJS üzerinden tarama oluşturma, durum sorgulama ve iptal işlemlerini geliştir. BullMQ işçisinin aynı işi iki kez kaydetmesini önle.
+- [ ] **A:** Tarama oluşturma (`POST /scans`), durum okuma (`GET /scans/:id`) tamamlandı; iptal (`POST /scans/:id/cancel`) eklenecek.
+- [x] **B:** BullMQ `jobId` değerini tarama kimliğiyle (`scanId`) eşleştir (`apps/api/src/queue/scan-queue.service.ts`).
+- [ ] **Kontrol:** Aynı iş iki kez teslim edildiğinde bir tarama ve bir sonuç kümesi oluşuyor.
+
+### 12 — İzin denetimi
+Yalnızca izinli hedefleri kabul et. Dış sitelerde aktif testten önce DNS kaydı veya meta etiketiyle alan adı denetimini doğrula ve test kapsamını kaydet.
+- [ ] **A:** Yerel test sitelerini izin listesine al. Dış aktif testlerde doğrulama kaydı iste.
+- [ ] **B:** Alan adı, yetkili kişi, izin süresi ve uygun işlemleri kaydet. Her işten önce kontrol et.
+- [ ] **Kontrol:** Süresi biten veya başka alan adına ait izinle aktif test başlatılamıyor.
+
+### 13 — Tarama sınırları
+Tarayıcıyı aynı alan adıyla sınırla. Yönlendirmeleri de denetle. `robots.txt` kurallarını, istek hızını, azami derinliği ve sayfa sayısını uygula.
+- [x] **A:** Başlangıç için 30 sayfa, 3 seviye ve istek gecikmesini yapılandırılabilir yap (`SCAN_LIMITS`, `CRAWL_DELAY_MS`).
+- [x] **B:** Her gezinmeden önce kapsam ve `robots.txt` kararını uygula, atlama nedenini günlüğe yaz (`apps/worker/src/crawler/crawler.ts`).
+- [x] **Kontrol:** Kapsam dışı bağlantılar ve yasaklı yollar açılmıyor (`crawl-smoke.ts` ile doğrulandı).
+
+### 14 — Sayfa keşfi
+Playwright ile bağlantıları keşfet. Yinelenen URL’leri ayıkla. Atlanan sayfalar için gerekçeyi kaydet.
+- [x] **A:** Göreli bağlantıları tam adrese dönüştür, anlamlı sorgu parametrelerini koru (`apps/worker/src/crawler/url.ts`).
+- [x] **B:** Keşfedilen adresleri kuyruğa almadan önce normalleştir ve ziyaret kayıtlarıyla (`seen`) karşılaştır.
+- [x] **Kontrol:** Döngülerde yinelenen sayfalar tekrar açılmıyor, `/index.html` tekilleştiriliyor (`audits.test.ts`).
+
+---
+
+## 5. hafta / Panel ve canlı ilerleme — FAZ 1 • GÖREV 15–17
+
+### 15 — Tarama ekranı
+Next.js, Tailwind CSS ve shadcn/ui ile URL formunu ve tarama listesini oluştur. Bekleyen, çalışan, tamamlanan ve başarısız işleri ayırt et.
+- [x] **A:** URL formuna adres doğrulaması ve başlatma düğmesi ekle (`apps/web/src/components/scan-form.tsx`). *(İzin durumu göstergesi Görev 12 ile eklenecek.)*
+- [ ] **B:** İş listesi durum ve sayfa sayılarıyla hazır (`recent-scans.tsx`); iptal düğmesi eklenecek.
+- [ ] **Kontrol:** Geçersiz adres açıklama gösteriyor. Geçerli gönderim listede tek satır oluşturuyor.
+
+### 16 — Canlı ilerleme
+SSE üzerinden ilerlemeyi göster. Bağlantı yenilendiğinde son durumu veritabanından yükle.
+- [x] **A:** SSE uç noktası (`GET /scans/:id/events`) sayfa, bulgu ve durum olaylarını yayınlıyor. *(Sıra numarası eklenecek.)*
+- [x] **B:** Yeniden bağlantıda ve bitişte son durum veritabanından getiriliyor (`apps/web/src/app/scans/[id]/page.tsx`).
+- [ ] **Kontrol:** Sayfa yenilendiğinde sayaç gerilemiyor ve biten taramanın bağlantısı kapanıyor. *(Docker ile canlı doğrulanacak.)*
+
+### 17 — Entegrasyon provası
+İzinli deneme sitesinde döngü, alan dışı bağlantı, iptal ve işçi kesintisi senaryolarını çalıştır. Beklenen ve kaydedilen sayfa sayılarını karşılaştır.
+- [ ] **A:** Beklenen sayfa listesini önceden yaz. Döngülü bağlantı ve alan dışı geçiş ekle.
+- [ ] **B:** İşçiyi durdurup yeniden başlat. Ayrı bir çalıştırmada kullanıcı iptalini dene.
+- [ ] **Kontrol:** Gerçek sayfa listesi beklenenle eşleşiyor. İptalden sonra yeni iş açılmıyor.
+
+---
+
+## 6. hafta / Deney ortamı — FAZ 2 • GÖREV 18–20
+
+### 18 — Deney siteleri
+3–5 yerel test sitesi planla. Her biri için 20–40 bilinen hata hedefle. İlk sitede hatalı ve düzeltilmiş sürümleri birlikte hazırla.
+- [x] **A:** Mağaza (`ecommerce`), içerik (`portal`) ve panel (`saas`) için 3 yerel test sitesi hazırlandı (`apps/worker/src/benchmark/sites.ts`).
+- [ ] **B:** Her sitede 20–40 hata hedefini tamamla ve ilk örnekte hata aç/kapa anahtarı ekle. *(Şu an toplam 43 hata: 19 + 12 + 12.)*
+- [ ] **Kontrol:** Aynı adımlar hatalı sürümde sorunu gösteriyor, temiz sürümde normal tamamlanıyor.
+
+### 19 — Cevap anahtarı
+Her hataya kimlik ver. Sayfayı, tetikleyici adımları, beklenen davranışı, gözlenen sonucu ve önem düzeyini ayrı bir cevap anahtarına yaz.
+- [x] **A:** Her hataya site ve sıra kodu verildi (`ec-1..19`, `bp-1..12`, `ss-1..12`).
+- [ ] **B:** Önkoşul, adım, beklenen/gerçek sonuç ve bileşen alanlarını ayrı bir cevap anahtarı belgesinde topla.
+- [ ] **Kontrol:** Kimlikler benzersiz. Bir başka kişi kayıtlı adımlarla örnek hatayı üretebiliyor.
+
+### 20 — Deneyleri ayırma
+Cevap anahtarını test ajanlarından ayır. Hatasız kontrol sayfaları ekle ve her deneyden önce başlangıç durumuna dönüldüğünü doğrula.
+- [x] **A:** Cevap anahtarı yalnızca değerlendirme katmanında (`benchmark/runner.ts`); ajan girdilerine gönderilmiyor.
+- [x] **B:** Her koşu temiz ve izole `BrowserContext` ile başlatılıyor; temiz kontrol sayfaları testlerde mevcut.
+- [x] **Kontrol:** İki koşu aynı başlangıçta açılıyor. Model girdisinde hata kodları görünmüyor.
+
+---
+
+## 7. hafta / Teknik kontroller — FAZ 2 • GÖREV 21–25
+
+### 21 — Bağlantı sonuçları
+4xx, 5xx ve zaman aşımı sonuçlarını ayır. Geçici bir zaman aşımını kalıcı kırık bağlantı olarak raporlamadan önce yeniden dene.
+- [x] **A:** Yerel örnekte 200, 404 ve 500 bağlantılar test edildi (`audits.test.ts`).
+- [ ] **B:** Zaman aşımında 1 kez yeniden deneme ve ilk/son sonucu ayrı kaydetme eklenecek.
+- [ ] **Kontrol:** Geçici gecikme kalıcı kırık bağlantı olarak sayılmıyor. 404 ve 500 ayrılıyor.
+
+### 22 — Dosya ve yönlendirme
+Dosya uzantısı ile `Content-Type` değerini karşılaştır. Yönlendirme zincirlerini ve döngüleri ayrı bulgular olarak kaydet.
+- [x] **A:** Beklenen dosya türleri için eşleme tablosu oluşturuldu (`EXTENSION_MIME_RULES` — `runtime.ts`).
+- [x] **B:** Her yönlendirme adımı kaydediliyor; daha önce görülen adrese dönüldüğünde duruluyor (`links.ts`).
+- [x] **Kontrol:** Yanlış türdeki örnek, sonlanan zincir ve döngü üç farklı sonuç üretiyor (`audits.test.ts`).
+
+### 23 — Bağlantı ayarları
+İzinli test ortamında karışık içerik, sertifika geçerliliği, HSTS ve HTTP’den HTTPS’ye yönlendirme durumunu kaydet.
+- [x] **A:** Protokol, HSTS ve HTTP → HTTPS yönlendirme kontrolü eklendi (`security.ts`).
+- [x] **B:** Karışık içerik uyarısı ilgili sayfayla ilişkilendiriliyor (`runtime.ts`).
+- [x] **Kontrol:** Verisi eksik örnek başarılı sayılmıyor. Temiz örnekte gereksiz uyarı yok (`audits.test.ts`).
+
+### 24 — Tarayıcı verileri
+Çerezlerin `Secure`, `HttpOnly` ve `SameSite` ayarlarını değerlendir. `localStorage` ve `sessionStorage` için yalnızca gerekli üst veriyi tut.
+- [x] **A:** Çerez bayrakları (`Secure`, `HttpOnly`, `SameSite`) hassasiyete göre değerlendiriliyor (`security.ts`).
+- [x] **B:** Depolama alanları için yalnızca anahtar adları ve boyut tutuluyor; ham değerler kaydedilmiyor.
+- [x] **Kontrol:** Sahte oturum değeri günlüklerde ve dışa aktarılan kanıtlarda bulunmuyor (`audits.test.ts`).
+
+### 25 — Çalışma zamanı hataları
+JavaScript istisnalarını, konsol hatalarını ve başarısız API/XHR isteklerini ilgili sayfa ve kullanıcı adımıyla ilişkilendir.
+- [x] **A:** Sayfa açılmadan önce `console`, `pageerror`, `requestfailed` ve `response` dinleyicileri bağlanıyor (`runtime.ts`).
+- [x] **B:** HTTP hata yanıtı ile bağlantı kurulamama durumu ayrı bulgu türleri olarak kaydediliyor.
+- [x] **Kontrol:** Örnek istisna ve başarısız API çağrısı ayrı kayıtlar oluşturuyor (`audits.test.ts`).
+
+---
+
+## 8. hafta / SEO, performans ve kanıt — FAZ 2 • GÖREV 26–29
+
+### 26 — SEO kuralları
+Başlık, meta açıklaması, H1, canonical, görsel alternatif metinleri, site haritası ve `robots.txt` kontrollerini ekle.
+- [x] **A:** Başlık, açıklama, H1, canonical ve görsel `alt` kontrolleri eklendi (`seo.ts`).
+- [x] **B:** `sitemap.xml` ve `robots.txt` sonuçları site düzeyinde bir kez denetleniyor (`auditSiteSeo`).
+- [ ] **Kontrol:** Dekoratif görselin boş `alt=""` niteliği ile eksik `alt` niteliği ayrı değerlendirilecek.
+
+### 27 — Performans ölçümü
+Lighthouse ile laboratuvar performansını ölç. Gerçek kullanıcı ölçümlerini ayrı göster ve bulunmayan ölçümleri boş bırak.
+- [x] **A:** Playwright Chromium ikilisiyle Lighthouse entegrasyonu (`LCP`, `CLS`, `FCP`, `TBT`) eklendi (`lighthouse.ts`). *(3 tekrarlı ölçüm eklenebilir.)*
+- [ ] **B:** Laboratuvar değerlerini saha verisinden ayır; birim, tarih ve profil bilgisini raporda göster.
+- [ ] **Kontrol:** Eksik saha verisi sıfır puana dönüşmüyor. Üç ham ölçüme rapordan erişiliyor.
+
+### 28 — Kanıt kaydı
+Her bulguya uygun kanıt ekle. İstek ve yanıt özetlerinde, konsolda ve ekran görüntülerinde kişisel bilgileri ve oturum değerlerini maskele.
+- [x] **A:** Her bulguya ağ, konsol, DOM, ekran görüntüsü veya iz kanıtı bağlanıyor (`process-scan.ts`).
+- [ ] **B:** Kalıcı kayıt öncesi kişisel verileri (e-posta, token vb.) metinde ve ekran görüntüsünde maskele.
+- [ ] **Kontrol:** Deneme e-postası arşivde görünmüyor. İşaretli öğe hâlâ ayırt edilebiliyor.
+
+### 29 — Modül testleri
+Her denetim için hatalı ve temiz örnekleri birim testlerine ekle. Beklenmeyen bulguları elle incele.
+- [x] **A:** Hatalı ve temiz yerel test sayfaları oluşturuldu (`apps/worker/test/*.test.ts`).
+- [x] **B:** Beklenen bulgu başlıkları, kategoriler ve kanıt türleri otomatik testlerle karşılaştırılıyor.
+- [x] **Kontrol:** 18/18 birim ve entegrasyon testi geçiyor (`npm test -w @webizci/worker`).
+
+---
+
+## 9. hafta / Ekran uyumu — FAZ 3 • GÖREV 30–32
+
+### 30 — Ekran boyutları
+Mobil, tablet ve masaüstü boyutlarında aynı sayfanın görüntüsünü al. Ekran genişliğini ve sayfa durumunu kanıta ekle.
+- [x] **A:** `390×844`, `768×1024` ve `1440×900` piksel boyutları tanımlandı (`VIEWPORTS` — `visual.ts`).
+- [x] **B:** Görüntüler `<sayfaId>-<profil>.png` biçiminde ayrı kaydediliyor.
+- [x] **Kontrol:** Her sayfa için üç görüntü üretiliyor ve dosya adları birbirini ezmiyor (`visual-a11y.test.ts`).
+
+### 31 — Taşma ve örtüşme
+DOM öğelerinin konum ve boyutlarından yatay taşmaları, ekran dışına çıkan öğeleri ve etkileşimi engelleyen örtüşmeleri belirle.
+- [x] **A:** Öğe sınırları görünür alanla karşılaştırılıyor; yatay taşan ve ekran dışı öğeler kaydediliyor (`visual.ts`).
+- [x] **B:** Gizli (`display:none` / `visibility:hidden` / `opacity:0`) öğeler hariç tutuluyor; etkileşimli örtüşmeler raporlanıyor.
+- [x] **Kontrol:** Engellenen/örtüşen düğmeler bulunuyor, gizli öğeler hata üretmiyor (`visual-a11y.test.ts`).
+
+### 32 — Okunabilirlik
+Küçük dokunma hedeflerini ve okunması zor metinleri işaretle. Kasıtlı gizlenen menülerle hatalı taşmaları ayrı test et.
+- [x] **A:** Dokunma hedefi (< 44×44 px) ve yazı boyutu (< 12 px) CSS pikseliyle ölçülüyor (`visual.ts`).
+- [ ] **B:** Proje eşiklerini merkezi bir ayar dosyasına taşı.
+- [x] **Kontrol:** Hatalı ve temiz örnekler beklenen sınıfa düşüyor (`visual-a11y.test.ts`).
+
+---
+
+## 10. hafta / Erişilebilirlik ve kanıt — FAZ 3 • GÖREV 33–34
+
+### 33 — Erişilebilirlik
+`axe-core` ile WCAG 2.1 AA kapsamında otomatik kontrolleri çalıştır. Elle incelenmesi gereken noktaları ayrı listele.
+- [x] **A:** `@axe-core/playwright` ile WCAG 2.1 A/AA denetimi eklendi (`accessibility.ts`).
+- [x] **B:** Kural kimliği, etki düzeyi, ilgili seçici ve WCAG rehber bağlantısı saklanıyor.
+- [x] **Kontrol:** Etiketsiz alan listeleniyor, temiz sayfada ihlal çıkmıyor (`visual-a11y.test.ts`).
+
+### 34 — Görsel kanıt
+Sorunlu öğeyi ekran görüntüsünde çerçevele ve bulgudan ilgili kanıta bağlantı ver.
+- [x] **A:** Sorunlu öğelerin konumları hesaplanıp kırmızı çerçeve ve numara ile işaretleniyor (`captureHighlightedScreenshot`).
+- [x] **B:** Orijinal ekran görüntüsü korunuyor; işaretli sürüm `-highlight.png` olarak ayrı kaydediliyor.
+- [x] **Kontrol:** Highlight PNG diske yazılıyor ve kanıt olarak bağlanıyor (`visual-a11y.test.ts`).
+
+---
+
+## 11. hafta / Model bağlantısı — FAZ 4 • GÖREV 35–36
+
+### 35 — Model arayüzü
+Ollama ve isteğe bağlı API için ortak bir model arayüzü oluştur. Yerel modeli varsayılan yap. Dış servise gönderilecek bilgileri sınırla.
+- [x] **A:** `LlmProvider` ortak arayüzü, `OllamaProvider`, `OpenAICompatibleProvider` ve `NullLlmProvider` yazıldı (`apps/worker/src/llm/`).
+- [x] **B:** `LLM_API_KEY` verilmedikçe dış servise çıkılmıyor; yerel Ollama varsayılan, kapalıysa kural tabanlı yedek çalışıyor.
+- [x] **Kontrol:** Sistem izinsiz dış servise geçmiyor.
+
+### 36 — Sayfa özeti
+Erişilebilirlik ağacı ve etkileşimli öğelerden kısa bir sayfa özeti üret. Modelin önerilerini JSON şeması ve izinli öğe listesiyle doğrula.
+- [x] **A:** Görünür etkileşimli öğelerin kimliği, rolü, metni ve etkinlik durumu çıkarılıyor (`page-state.ts`).
+- [x] **B:** Model çıktısı geçerli eylem türleri ve geçerli öğe indeksleriyle doğrulanıyor (`runner.ts`, `scenarios.ts`).
+- [x] **Kontrol:** Listede olmayan hedef, bozuk JSON ve devre dışı öğe çalıştırılmıyor.
+
+---
+
+## 12. hafta / Eylem yürütme — FAZ 4 • GÖREV 37
+
+### 37 — Eylem yürütücüsü
+Tıklama, yazma, kaydırma, geri dönme, Tab, Enter ve bekleme eylemlerini uygula. Ödeme ve silmeyi engelle. Formları yalnızca izinli test ortamında gönder.
+- [x] **A:** `click`, `dblclick`, `type`, `scroll`, `back`, `tab`, `enter` ve `wait` yürütücüleri yazıldı (`actions.ts`).
+- [x] **B:** Her adımda `checkActionSafety` ve aynı origin sınırı kontrol ediliyor (`safety.ts`).
+- [x] **Kontrol:** Ödeme ve silme düğmeleri engelleniyor (`personas.test.ts`).
+
+---
+
+## 13. hafta / Kullanıcı profilleri — FAZ 4 • GÖREV 38–39
+
+### 38 — İlk üç profil
+İlk üç profili oluştur. Acemi kullanıcı alternatif yolları denesin, sabırsız kullanıcı kısa bekleyip çift tıklasın, mobil kullanıcı dar ekranda dokunarak gezsin.
+- [x] **A:** `novice`, `impatient` ve `mobile` profilleri parametrik olarak tanımlandı (`profiles.ts`).
+- [x] **B:** Üç profil aynı yerel görevde izole bağlamlarda çalıştırıldı.
+- [x] **Kontrol:** Üç profilin eylem izleri ve bulguları ayrı kaydediliyor (`personas.test.ts`).
+
+### 39 — Ek kullanıcı profilleri
+Ek üç profili hazırla. Dikkatsiz kullanıcı boş veya hatalı veri girsin, klavye kullanıcısı odağı izlesin, yavaş bağlantı profili gecikmeli ağı denesin.
+- [x] **A:** `careless`, `keyboard` ve `slow_network` (CDP 3G throttling) profilleri eklendi (`profiles.ts`, `runner.ts`).
+- [x] **B:** Dikkatsiz profil form hatasını, klavye profili görünür odak eksikliğini ve odak tuzağını yakalıyor.
+- [x] **Kontrol:** 6 profilin tamamı paralel çalışıp kanıt ve iz üretiyor (`personas.test.ts`).
+
+---
+
+## 14. hafta / Testlerin tekrar oynatılması — FAZ 4 • GÖREV 40
+
+### 40 — Yalıtım ve tekrar
+Her profili ayrı tarayıcı bağlamında çalıştır. Paralel iş sayısını sınırla. Adımları, bekleme sürelerini ve sonuçları kaydedip tekrar oynat.
+- [x] **A:** Her profil ayrı `BrowserContext` içinde ve eşzamanlılık sınırı (`concurrency: 3`) ile çalışıyor (`runner.ts`).
+- [x] **B:** Eylem izleri `trace-<profil>.json` olarak kaydediliyor ve `replayTrace()` ile temiz bağlamda tekrar oynatılıyor.
+- [x] **Kontrol:** Profiller birbirinin oturumunu görmüyor; kaydedilen iz başarıyla tekrar oynatılıyor (`personas.test.ts`).
+
+---
+
+## 15. hafta / Öncelik algoritması — FAZ 5 • GÖREV 41–43
+
+### 41 — Puan girdileri
+Her sayfa veya bileşen için hata yoğunluğunu (H), hata gören profil çeşitliliğini (P), önem düzeyini (Ö) ve denenmemiş eylem payını (K) 0–1 aralığına getir.
+- [x] **A:** H (`bugDensity`) ve P (`personaDiversity`) 0–1 aralığında hesaplanıyor (`priority.ts`).
+- [x] **B:** Ö (`severityScore`) ve K (`unexplored`) 0–1 aralığında hesaplanıyor.
+- [x] **Kontrol:** Hiçbir değer [0, 1] aralığının dışına çıkmıyor (`adaptive.test.ts`).
+
+### 42 — Öncelik puanı
+Başlangıç puanını `0,35 × H + 0,20 × P + 0,25 × Ö + 0,20 × K` olarak tanımla. Ağırlıkları geliştirme sitesinde sınayıp son deneylerden önce sabitle.
+- [x] **A:** Öncelik puanı ayrı bir fonksiyon (`computeAreaPriority`) olarak yazıldı. *(Not: Şu anki ağırlıklar `0.30/0.25/0.25/0.20`; istenirse `0.35/0.20/0.25/0.20` ile birebir hizalanabilir.)*
+- [ ] **B:** Ağırlıkları geliştirme örneklerinde sınayıp son deney sürümü olarak sabitle.
+- [ ] **Kontrol:** `H=0,5, P=0,5, Ö=1, K=0,25` girdileri `0,575` sonucunu veriyor (ağırlık güncellemesi sonrası doğrulanacak).
+
+### 43 — Seçim döngüsü
+Seçim algoritmasını sözde kodla yaz. İzinli adayları puanla, en yüksek puanı seç, testi çalıştır, bulguları kaydet ve puanları güncelle.
+- [x] **A:** Aday alanlar puana göre sıralanıyor ve tamamlayıcı profil seçiliyor (`rankAreas`, `selectComplementaryPersona`).
+- [x] **B:** Sözde kod ve matematiksel tanım `docs/ADAPTIVE_ALGORITHM.md` dosyasına yazıldı, döngü `engine.ts` içinde uygulandı.
+- [x] **Kontrol:** Hatalı alan yüksek puanla öne geçiyor ve yeni bulgu sonrası puan güncelleniyor (`adaptive.test.ts`).
+
+---
+
+## 16. hafta / Senaryo ve doğrulama — FAZ 5 • GÖREV 44–45
+
+### 44 — Yeni senaryo üretimi
+Yapay zekâdan sayfa yapısına ve son bulguya göre yeni bir test iste. Beklenen sonucu ve izinli adımları çalıştırmadan önce doğrula.
+- [x] **A:** Modele önceki bulgular ve sayfa öğeleri gönderilip yeni senaryolar üretiliyor (`scenarios.ts`).
+- [x] **B:** Adımlar `sanitizeSteps` ve güvenlik kısıtlarıyla doğrulanıyor; LLM kapalıysa kural tabanlı senaryo üretiliyor.
+- [x] **Kontrol:** Geçerli ve güvenli senaryolar üretilip yürütülüyor (`adaptive.test.ts`).
+
+### 45 — Bulgu doğrulama
+Aynı adımları önce aynı profille, sonra farklı bir profille tekrarla. Yalnızca bir profilde oluşan hataları ayrı etiketle.
+- [x] **A:** Hata üreten senaryolar yakalanıp parmak izleriyle kaydediliyor (`engine.ts`).
+- [x] **B:** Farklı bir profille yeniden sınanarak doğrulama sayısı (`verifiedCount`) hesaplanıyor.
+- [x] **Kontrol:** İkinci profille doğrulanan bulgular tekilleştirme sırasında işaretleniyor (`adaptive.test.ts`).
+
+---
+
+## 17. hafta / Bulgu yönetimi — FAZ 5 • GÖREV 46–47
+
+### 46 — Tekilleştirme
+Kural, bileşen ve belirtiye göre tekrar eden bulguları birleştir. Etkilenen tüm sayfa ve profil kayıtlarını koru.
+- [x] **A:** Kategori, normalize başlık ve seçiciden ortak bulgu parmak izi üretiliyor (`findingFingerprint` — `dedup.ts`).
+- [x] **B:** Tekrar eden bulgular tek kayıtta toplanıp etkilenen sayfa ve profil listesi korunuyor (`deduplicateFindings`).
+- [x] **Kontrol:** Farklı sayfa ve profillerdeki aynı hata tek bulgu olarak birleştiriliyor (`adaptive.test.ts`).
+
+### 47 — Bütçe ve durdurma
+Süre, adım ve model çağrısı sınırlarını uygula. Aday kalmadığında veya bir sınır dolduğunda durma nedenini kaydet.
+- [x] **A:** Süre, adım, tur ve LLM çağrı sayaçları her eylem öncesinde kontrol ediliyor (`BudgetTracker` — `budget.ts`).
+- [x] **B:** Sınır dolunca döngü duruyor ve `exhaustedReason` ile kısmi sonuçlar döndürülüyor.
+- [x] **Kontrol:** Sınırlardan sonra yeni adım veya LLM çağrısı başlamıyor (`adaptive.test.ts`).
+
+---
+
+## 18. hafta / Kalite puanı ve panel — FAZ 6 • GÖREV 48–49
+
+### 48 — Kalite puanı
+Kategori ağırlıklarını ve önem düzeyi kesintilerini tanımla. 0–100 kalite puanını örnek verilerle test et. Eksik denetimleri raporda göster.
+- [x] **A:** Toplamı 1 olan kategori ağırlıkları ve önem kesintileri tanımlandı (`computeQualityScore` — `packages/shared/src/index.ts`).
+- [x] **B:** Kesintiler hesaplanıp [0, 100] aralığına sabitleniyor.
+- [x] **Kontrol:** Temiz örnek 100 alıyor, çok sayıda hatada puan sıfırın altına inmiyor (`reporting.test.ts`).
+
+### 49 — Sonuç paneli
+Özet ekranı, kategori grafikleri, profil sekmeleri, filtrelenebilir hata listesi ve kanıt görüntüleyiciyi oluştur.
+- [x] **A:** Kalite puanı, kategori grafikleri, sanal kullanıcı sekmeleri ve önem/kategori filtreli bulgu listesi oluşturuldu (`apps/web/src/app/scans/[id]/page.tsx`).
+- [x] **B:** Her bulgudan açılabilir kanıt görüntüleyiciye (ekran görüntüsü + JSON/iz) geçiş eklendi.
+- [x] **Kontrol:** Panel hatasız derleniyor ve tüm bileşenler aynı veri kaynağından besleniyor.
+
+---
+
+## 19. hafta / Geçmiş taramalar ve PDF — FAZ 6 • GÖREV 50–51
+
+### 50 — Sürüm karşılaştırması
+Önceki taramayla karşılaştır. Yeni, devam eden ve giderildiği yeniden testle doğrulanan hataları ayır. Test edilemeyenleri ayrıca göster.
+- [ ] **A:** Aynı sitenin iki taramasını ortak bulgu anahtarıyla eşleştir. Kapsam farklarını göster.
+- [ ] **B:** Önceki hatanın adımlarını tekrar çalıştır. Başarılı doğrulama varsa giderildi olarak işaretle.
+- [ ] **Kontrol:** Kapsamdan çıkan sayfa giderilmiş sayılmıyor. Yeni, süren ve doğrulanmış düzeltmeler ayrılıyor.
+
+### 51 — PDF raporu
+Her bulguya yeniden üretme adımlarını ve olası çözümü ekle. Playwright ile PDF oluştur ve paneldeki sayılarla karşılaştır.
+- [x] **A:** Bulgu kartlarına açıklama, kaynak bağlantılı çözüm önerisi, kategori ve önem eklendi (`recommendations.ts`, `pdf.ts`).
+- [x] **B:** Playwright `page.pdf()` ile A4 PDF üretiliyor (`GET /scans/:id/report.pdf`), Türkçe karakterler destekleniyor.
+- [x] **Kontrol:** Geçerli `%PDF-` dosyası üretiliyor (`reporting.test.ts`).
+
+---
+
+## 20. hafta / Deney tasarımı — FAZ 7 • GÖREV 52–54
+
+### 52 — Deney setini dondurma
+Test sitelerini ve cevap anahtarını tamamla. İzinli demo sitelerindeki gözlemleri, hata sayısı bilinen deneylerden ayrı raporla.
+- [x] **A:** 3 yerel test sitesi ve 43 maddelik cevap anahtarı oluşturuldu (`apps/worker/src/benchmark/sites.ts`).
+- [ ] **B:** İzinli gerçek demo sitelerinden (ör. OWASP Juice Shop) ayrı bir gözlem raporu ekle.
+- [ ] **Kontrol:** Her hata için tetikleme adımı doğrulanmış. Son test anahtarı model girdisinde yer almıyor.
+
+### 53 — Üç ana yöntem
+Sabit senaryo, rastgele gezinme ve adaptif profil yöntemlerini aynı başlangıç durumu, süre ve adım sınırlarıyla çalıştır.
+- [x] **A:** `static_fixed`, `random_crawler` ve `pb_abd_proposed` yöntemleri ortak koşucuda uygulandı (`benchmark/runner.ts`).
+- [x] **B:** Başlangıç durumu ve bütçe eşitlendi.
+- [x] **Kontrol:** 3 yöntem 3 sitede 3’er kez çalıştırılıp karşılaştırıldı (`docs/BENCHMARK_RESULTS.md`).
+
+### 54 — Bileşen katkısı
+Adaptasyonu kapatarak ve tek profil kullanarak iki ayrı deney yap. Her bileşenin katkısını ana yöntemle karşılaştır.
+- [x] **A:** Tek profil + adaptasyon kapalı ablasyon deneyi (`ablation_single`) çalıştırıldı.
+- [ ] **B:** Profiller açık / yalnızca adaptasyon kapalı 5. yöntem koşusunu da ekleyerek 5 yöntemli tabloyu tamamla.
+- [ ] **Kontrol:** İki ablasyon deneyinde de yalnızca amaçlanan bileşen değişiyor; tabloda 5 yöntem yer alıyor.
+
+---
+
+## 21. hafta / Ölçüm ve değerlendirme — FAZ 7 • GÖREV 55–58
+
+### 55 — Tekrar planı
+Her site ve yöntem için en az üç tekrar yap. Sürümü, rastgelelik tohumunu, donanımı, süreyi ve model kullanımını kaydet.
+- [x] **A:** 3 site × 4 yöntem × 3 tekrar = 36 koşu çalıştırıldı (`npm run benchmark`).
+- [x] **B:** Süre, yakalama, yanlış alarm ve LLM çağrı sayısı ham JSON olarak kaydedildi (`docs/benchmark-results.json`).
+- [ ] **Kontrol:** 5. yöntem eklendikten sonra 3 site × 5 yöntem × 3 tekrar = 45 kayıt tamamlanacak.
+
+### 56 — Yakalama oranı
+Tekil bulguları cevap anahtarıyla eşleştir. Listede olmayanları elle doğrula. Yakalama oranını bulunan bilinen hata sayısını toplam bilinen hata sayısına bölerek hesapla.
+- [x] **A:** Bulgular cevap anahtarına eşlenip tekil bilinen hatalar sayılıyor (`evaluateFindings`).
+- [x] **B:** Yakalama oranı (`TP / Total`) hesaplanıyor; aynı hata ikinci kez sayılmıyor.
+- [x] **Kontrol:** Sonuçlar `docs/BENCHMARK_RESULTS.md` dosyasında raporlandı (%49.12 → %68.27 → %95.47 → %100).
+
+### 57 — Yanlış bulgu payı
+Yanlış bulgu payını yanlış bulgu sayısını incelenen tüm tekil bulgulara bölerek hesapla. Payda sıfırsa sonucu “hesaplanamadı” olarak göster.
+- [x] **A:** Eşleşen (TP) ve eşleşmeyen (FP) bulgular ayrılıyor (`evaluateFindings`).
+- [x] **B:** Yanlış bulgu oranı ortalama ± standart sapma olarak hesaplanıyor.
+- [x] **Kontrol:** Sonuçlar `docs/BENCHMARK_RESULTS.md` tablosunda yer alıyor.
+
+### 58 — Deney sonuçları
+Durum ve öğe kapsamını, süreyi, model çağrılarını ve maliyeti tabloya ekle. Her yöntem için ortalama ve standart sapmayı grafiklerle sun.
+- [x] **A:** Kapsam, süre ve LLM çağrı sayısı tabloya eklendi (`docs/BENCHMARK_RESULTS.md`).
+- [x] **B:** Ortalama ve standart sapma hesaplandı, ham veriler `docs/benchmark-results.json` içinde korundu.
+- [x] **Kontrol:** Mermaid grafik ve tablolar ham kayıtlardan doğrudan üretiliyor.
+
+---
+
+## 22. hafta / Tez ve sunum — FAZ 8 • GÖREV 59–61
+
+### 59 — Tez metni
+Giriş, literatür, yöntem, sistem tasarımı, deneyler, sonuç ve gelecek çalışmalar bölümlerini tamamla. Kaynakları ve şekil numaralarını kontrol et.
+- [ ] **A:** Her faz sonunda yöntem notlarını ve kanıtları ilgili bölüme taşı. Son hafta sonuçları ekle.
+- [ ] **B:** Girişten gelecek çalışmalara kadar bölüm sırasını, kaynakları ve şekil atıflarını denetle.
+- [ ] **Kontrol:** Her sayısal iddia bir deney tablosuna dayanıyor. Ulaşılamayan hedefler açıklanıyor.
+
+### 60 — Kurulum provası
+README üzerinden temiz kurulum yap. Örnek tarama başlatma, kanıt inceleme ve rapor alma adımlarını doğrula.
+- [ ] **A:** Boş bir dizinde README ile bağımlılıkları, servisleri, veritabanını ve tarayıcıyı kur.
+- [ ] **B:** Örnek siteyi başlat, tarama çalıştır, kanıtı aç ve PDF indir. Eksik komutları belgeye ekle.
+- [ ] **Kontrol:** Önceden hazırlanmış veri ve kişisel ayarlar olmadan örnek rapor üretilebiliyor.
+
+### 61 — Sunum ve teslim
+3–5 dakikalık demo videosu kaydet. Sunum slaytlarını hazırla ve canlı demoda aynı hatayı düzeltilmiş sürümde yeniden test et.
+- [ ] **A:** Sorun, yöntem, canlı test, düzeltme ve tekrar test akışını slaytlara yerleştir.
+- [ ] **B:** 3–5 dakikalık yedek video kaydet. Tez, kod, deney verisi ve sunumu son kez aç.
+- [ ] **Kontrol:** Süreli provada bir hata bulunuyor, kanıtı gösteriliyor ve düzeltme doğrulanıyor.
+
+---
+
+## Ek geliştirmeler — İSTEĞE BAĞLI • GÖREV 62
+
+### 62 — İsteğe bağlı geliştirmeler
+Chrome eklentisini, çok modlu ekran yorumlamayı, davranış haritasını, zamanlanmış taramayı ve İngilizce raporu ayrı ayrı değerlendir.
+- [ ] **A:** Chrome eklentisi, görsel model, davranış haritası, zamanlama ve İngilizce PDF için ayrı iş kaydı aç.
+- [ ] **B:** Her iş için yarar, süre, bağımlılık ve kabul örneği yaz. Yalnızca çekirdek teslim hazırsa başla.
+- [ ] **Kontrol:** Beş işin her biri tamamlandı veya ertelendi olarak gerekçelendirilmiş. Ana teslim kapanabiliyor.
