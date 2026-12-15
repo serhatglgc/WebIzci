@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ScanStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFO
+}
+
+enum FindingCategory {
+  BROKEN_LINK
+  TECHNICAL
+  SEO
+  PERFORMANCE
+  ACCESSIBILITY
+  VISUAL
+  MOBILE
+  UX
+  SECURITY
+}
+
+enum EvidenceType {
+  SCREENSHOT
+  CONSOLE
+  NETWORK
+  DOM
+  TRACE
+}
+
+/// Bir URL için başlatılan denetim
+model Scan {
+  id           String     @id @default(cuid())
+  url          String
+  origin       String
+  status       ScanStatus @default(QUEUED)
+  maxPages     Int        @default(30)
+  maxDepth     Int        @default(3)
+  pagesFound   Int        @default(0)
+  pagesScanned Int        @default(0)
+  score        Int?
+  error        String?
+  createdAt    DateTime   @default(now())
+  startedAt    DateTime?
+  finishedAt   DateTime?
+
+  pages       Page[]
+  findings    Finding[]
+  personaRuns PersonaRun[]
+  reports     Report[]
+
+  @@index([createdAt])
+}
+
+/// Tarama sırasında ziyaret edilen sayfa
+model Page {
+  id          String   @id @default(cuid())
+  scanId      String
+  url         String
+  depth       Int
+  statusCode  Int?
+  contentType String?
+  title       String?
+  loadTimeMs  Int?
+  error       String?
+  createdAt   DateTime @default(now())
+
+  scan     Scan      @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  findings Finding[]
+
+  @@unique([scanId, url])
+}
+
+/// Tespit edilen hata / sorun
+model Finding {
+  id             String          @id @default(cuid())
+  scanId         String
+  pageId         String?
+  personaRunId   String?
+  category       FindingCategory
+  severity       Severity
+  title          String
+  description    String
+  recommendation String?
+  selector       String?
+  createdAt      DateTime        @default(now())
+
+  scan       Scan        @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  page       Page?       @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  personaRun PersonaRun? @relation(fields: [personaRunId], references: [id], onDelete: SetNull)
+  evidence   Evidence[]
+
+  @@index([scanId, severity])
+}
+
+/// Bulguya ait kanıt (ekran görüntüsü, konsol çıktısı, ağ isteği...)
+model Evidence {
+  id        String       @id @default(cuid())
+  findingId String
+  type      EvidenceType
+  path      String?
+  data      Json?
+  createdAt DateTime     @default(now())
+
+  finding Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+}
+
+/// Sanal kullanıcı profili çalıştırması (Faz 4)
+model PersonaRun {
+  id         String     @id @default(cuid())
+  scanId     String
+  persona    String
+  status     ScanStatus @default(QUEUED)
+  steps      Int        @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  scan     Scan      @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  findings Finding[]
+}
+
+/// Üretilen PDF raporu (Faz 6)
+model Report {
+  id        String   @id @default(cuid())
+  scanId    String
+  path      String
+  createdAt DateTime @default(now())
+
+  scan Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+}

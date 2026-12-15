@@ -1,0 +1,36 @@
+{
+  "name": "webizci",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Yapay Zekâ Destekli Otonom Web Kalite ve Hata Denetim Sistemi",
+  "workspaces": [
+    "packages/shared",
+    "packages/db",
+    "apps/api",
+    "apps/worker",
+    "apps/web"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @webizci/shared -w @webizci/db",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run generate -w @webizci/db",
+    "db:migrate": "npm run migrate -w @webizci/db",
+    "db:studio": "npm run studio -w @webizci/db",
+    "infra:up": "docker compose up -d postgres redis",
+    "infra:down": "docker compose down",
+    "dev:api": "npm run dev -w @webizci/api",
+    "dev:worker": "npm run dev -w @webizci/worker",
+    "dev:web": "npm run dev -w @webizci/web",
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
