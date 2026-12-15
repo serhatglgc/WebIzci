@@ -152,13 +152,13 @@ flowchart LR
 **Kabul:** 6 profil aynı siteyi bağımsız gezip bulgularını kanıtlı kaydediyor.
 
 ### Faz 5 — Adaptif Test ve Özgün Algoritma (Hafta 15–17) ⭐
-- [ ] Algoritmanın formal tanımı (sözde kod + formül). Örnek öncelik puanı:
+- [x] Algoritmanın formal tanımı (sözde kod + formül). Örnek öncelik puanı:
   `öncelik(alan) = w1·hata_yoğunluğu + w2·profil_çeşitliliği + w3·önem + w4·keşfedilmemişlik`
-- [ ] LLM ile sayfa yapısından test senaryosu üretimi
-- [ ] Bulgu geldiğinde yeni senaryo planlama (geri besleme döngüsü)
-- [ ] Hataları farklı profillerle yeniden sınama (doğrulama → yanlış alarmı azaltma)
-- [ ] Bulgu tekilleştirme (aynı hatanın farklı sayfalarda tekrarı)
-- [ ] Bütçe kontrolü (maks. adım, süre, LLM çağrı sayısı)
+- [x] LLM ile sayfa yapısından test senaryosu üretimi
+- [x] Bulgu geldiğinde yeni senaryo planlama (geri besleme döngüsü)
+- [x] Hataları farklı profillerle yeniden sınama (doğrulama → yanlış alarmı azaltma)
+- [x] Bulgu tekilleştirme (aynı hatanın farklı sayfalarda tekrarı)
+- [x] Bütçe kontrolü (maks. adım, süre, LLM çağrı sayısı)
 
 ### Faz 6 — Puanlama, Raporlama ve Arayüz (Hafta 18–19)
 - [ ] Kalite puanı formülü (kategori ağırlıklı, 0–100)

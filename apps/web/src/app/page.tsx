@@ -9,7 +9,7 @@ const FEATURES = [
   { icon: Smartphone, label: 'Mobil uyumluluk', ready: true },
   { icon: Gauge, label: 'Performans ve SEO', ready: true },
   { icon: Bot, label: 'Sanal kullanıcı testleri', ready: true },
-  { icon: Brain, label: 'Yapay zekâ ile senaryo üretimi' },
+  { icon: Brain, label: 'Yapay zekâ ile senaryo üretimi', ready: true },
   { icon: ListOrdered, label: 'Önem sıralaması ve çözüm önerileri' },
 ];
 

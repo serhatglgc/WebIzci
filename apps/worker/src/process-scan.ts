@@ -4,6 +4,7 @@ import type { Job } from 'bullmq';
 import type { Prisma, PrismaClient } from '@webizci/db';
 import type { ScanJobData, ScanProgressEvent } from '@webizci/shared';
 import { chromium } from 'playwright';
+import { runAdaptiveTesting, type TaggedFinding } from './adaptive';
 import {
   auditHttpToHttpsRedirect,
   auditLighthouse,
@@ -85,6 +86,8 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({ userAgent: env.userAgent });
+    const crawledUrls: string[] = [];
+    const collectedFindings: TaggedFinding[] = [];
 
     const summary = await crawl({
       context,
@@ -97,6 +100,9 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       log: (level, message) => emit({ type: 'log', level, message }),
 
       onPage: async ({ result, findings, page: pwPage }, counts) => {
+        if (!result.error && (result.contentType?.includes('text/html') ?? false)) {
+          crawledUrls.push(result.url);
+        }
         const page = await prisma.page.upsert({
           where: { scanId_url: { scanId, url: result.url } },
           create: { scanId, ...result },
@@ -187,6 +193,7 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
           if (screenshotPath && (f.severity === 'CRITICAL' || f.severity === 'HIGH')) {
             f.evidence = [...(f.evidence ?? []), { type: 'SCREENSHOT', path: screenshotPath }];
           }
+          collectedFindings.push({ finding: f, pageUrl: page.url });
           await saveFinding(prisma, scanId, page.id, page.url, f, emit);
         }
       },
@@ -261,6 +268,7 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
           });
         }
         for (const f of res.findings) {
+          collectedFindings.push({ finding: f, pageUrl: scan.url, personaId: res.personaId });
           await saveFinding(prisma, scanId, null, scan.url, f, emit, runId);
         }
         await emit({
@@ -274,6 +282,27 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       type: 'log',
       level: 'info',
       message: `Sanal kullanıcı simülasyonu bitti (${personaResults.length} profil)`,
+    });
+
+    // Faz 5: Profil Tabanlı Adaptif Test ve Yeniden Sınama
+    await emit({ type: 'log', level: 'info', message: 'Adaptif test döngüsü başlıyor…' });
+    const adaptive = await runAdaptiveTesting({
+      browser,
+      origin: summary.origin,
+      pageUrls: crawledUrls.length > 0 ? crawledUrls : [scan.url],
+      initialFindings: collectedFindings,
+      llm,
+      userAgent: env.userAgent,
+      allowDestructive: env.allowDestructive,
+      log: (level, message) => emit({ type: 'log', level, message }),
+    });
+    for (const item of adaptive.findings) {
+      await saveFinding(prisma, scanId, null, item.affectedPages[0] ?? scan.url, item.finding, emit);
+    }
+    await emit({
+      type: 'log',
+      level: 'info',
+      message: `Adaptif test bitti: ${adaptive.scenariosExecuted} senaryo, ${adaptive.findings.length} tekil bulgu, ${adaptive.verifiedCount} doğrulama`,
     });
 
     await prisma.scan.update({
