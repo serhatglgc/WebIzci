@@ -15,6 +15,8 @@ import {
 } from './audits';
 import { crawl } from './crawler/crawler';
 import { env } from './env';
+import { createLlmProvider } from './llm';
+import { runPersonas } from './personas';
 
 const STORAGE_DIR = resolve(__dirname, '../../../storage/scans');
 
@@ -26,11 +28,13 @@ async function saveFinding(
   pageUrl: string | null,
   f: AuditFinding,
   emit: (event: ScanProgressEvent) => Promise<unknown>,
+  personaRunId: string | null = null,
 ) {
   const finding = await prisma.finding.create({
     data: {
       scanId,
       pageId,
+      personaRunId,
       category: f.category,
       severity: f.severity,
       title: f.title,
@@ -216,6 +220,61 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       const msg = err instanceof Error ? err.message : String(err);
       await emit({ type: 'log', level: 'warn', message: `Lighthouse atlandı: ${msg}` });
     }
+
+    // Faz 4: Sanal kullanıcı ajanları (6 profil, izole tarayıcı bağlamlarında paralel)
+    await emit({ type: 'log', level: 'info', message: 'Sanal kullanıcı simülasyonu başlıyor…' });
+    const llm = await createLlmProvider({
+      ollamaUrl: env.ollamaUrl,
+      ollamaModel: env.ollamaModel,
+      llmApiKey: env.llmApiKey,
+      llmApiBaseUrl: env.llmApiBaseUrl,
+      llmApiModel: env.llmApiModel,
+    });
+    await emit({ type: 'log', level: 'info', message: `Karar motoru: ${llm.name}` });
+
+    const personaRunIds = new Map<string, string>();
+    const personaResults = await runPersonas({
+      browser,
+      startUrl: scan.url,
+      userAgent: env.userAgent,
+      llm,
+      concurrency: 3,
+      allowDestructive: env.allowDestructive,
+      traceDir: scanStorageDir,
+      onPersonaStart: async (profile) => {
+        const run = await prisma.personaRun.create({
+          data: { scanId, persona: profile.id, status: 'RUNNING', startedAt: new Date() },
+        });
+        personaRunIds.set(profile.id, run.id);
+        await emit({ type: 'log', level: 'info', message: `Sanal kullanıcı başladı: ${profile.name}` });
+      },
+      onPersonaComplete: async (res) => {
+        const runId = personaRunIds.get(res.personaId) ?? null;
+        if (runId) {
+          await prisma.personaRun.update({
+            where: { id: runId },
+            data: {
+              status: res.error ? 'FAILED' : 'COMPLETED',
+              steps: res.stepsExecuted,
+              finishedAt: new Date(),
+            },
+          });
+        }
+        for (const f of res.findings) {
+          await saveFinding(prisma, scanId, null, scan.url, f, emit, runId);
+        }
+        await emit({
+          type: 'log',
+          level: res.error ? 'warn' : 'info',
+          message: `${res.personaName}: ${res.stepsExecuted} adım, ${res.findings.length} bulgu`,
+        });
+      },
+    });
+    await emit({
+      type: 'log',
+      level: 'info',
+      message: `Sanal kullanıcı simülasyonu bitti (${personaResults.length} profil)`,
+    });
 
     await prisma.scan.update({
       where: { id: scanId },

@@ -135,19 +135,19 @@ flowchart LR
 - [ ] (Opsiyonel) Çok modlu LLM ile ekran görüntüsü yorumlama
 
 ### Faz 4 — Sanal Kullanıcı Ajanları (Hafta 11–14)
-- [ ] LLM soyutlama katmanı (yerel model + API, aynı arayüz)
-- [ ] Sayfa durum özeti çıkarımı (etkileşimli öğeler, erişilebilirlik ağacı) — LLM'e gönderilecek kompakt format
-- [ ] Eylem kümesi: tıkla, yaz, kaydır, geri, sekme (Tab), bekle
-- [ ] Profil tanımları (parametrik):
-  - [ ] Acemi (rastgele keşif, yanlış yerlere tıklama)
-  - [ ] Sabırsız (kısa bekleme, çift tıklama, erken geri dönme)
-  - [ ] Dikkatsiz (hatalı/boş form girişleri)
-  - [ ] Mobil (dokunmatik, küçük ekran)
-  - [ ] Klavye kullanıcısı (yalnızca Tab/Enter, odak takibi)
-  - [ ] Yavaş bağlantı (ağ kısıtlama / throttling)
-- [ ] Her profil için ayrı tarayıcı bağlamı (browser context) ve paralel çalıştırma
-- [ ] Güvenlik kısıtları: ödeme/silme gibi yıkıcı eylemleri engelleme, izinli mod
-- [ ] Ajan eylem izinin (trace) kaydı ve tekrar oynatma
+- [x] LLM soyutlama katmanı (yerel model + API, aynı arayüz)
+- [x] Sayfa durum özeti çıkarımı (etkileşimli öğeler, erişilebilirlik ağacı) — LLM'e gönderilecek kompakt format
+- [x] Eylem kümesi: tıkla, yaz, kaydır, geri, sekme (Tab), bekle
+- [x] Profil tanımları (parametrik):
+  - [x] Acemi (rastgele keşif, yanlış yerlere tıklama)
+  - [x] Sabırsız (kısa bekleme, çift tıklama, erken geri dönme)
+  - [x] Dikkatsiz (hatalı/boş form girişleri)
+  - [x] Mobil (dokunmatik, küçük ekran)
+  - [x] Klavye kullanıcısı (yalnızca Tab/Enter, odak takibi)
+  - [x] Yavaş bağlantı (ağ kısıtlama / throttling)
+- [x] Her profil için ayrı tarayıcı bağlamı (browser context) ve paralel çalıştırma
+- [x] Güvenlik kısıtları: ödeme/silme gibi yıkıcı eylemleri engelleme, izinli mod
+- [x] Ajan eylem izinin (trace) kaydı ve tekrar oynatma
 
 **Kabul:** 6 profil aynı siteyi bağımsız gezip bulgularını kanıtlı kaydediyor.
 
