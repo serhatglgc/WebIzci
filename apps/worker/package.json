@@ -8,6 +8,7 @@
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test test/*.test.ts",
+    "benchmark": "tsx scripts/run-benchmark.ts",
     "browsers": "playwright install chromium"
   },
   "dependencies": {

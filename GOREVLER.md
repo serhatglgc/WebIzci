@@ -171,16 +171,16 @@ flowchart LR
 - [ ] (Opsiyonel) Site sahipliği doğrulama
 
 ### Faz 7 — Deneysel Değerlendirme (Hafta 20–21)
-- [ ] **Benchmark seti:** 3–5 test sitesi, her birine bilinen 20–40 hata ekle (seeded bugs); hata listesi = ground truth
+- [x] **Benchmark seti:** 3 test sitesi (`ecommerce`, `portal`, `saas`), toplam 43 bilinen hata (seeded bugs) = ground truth
 - [ ] Gerçek dünya örneklemi: izinli / açık kaynak demo siteler (ör. OWASP Juice Shop, demo e-ticaret siteleri)
-- [ ] Karşılaştırılacak yöntemler:
-  - [ ] Sabit senaryolu test
-  - [ ] Rastgele gezinen tarayıcı
-  - [ ] Önerilen adaptif profil tabanlı yöntem
-  - [ ] (Ablasyon) adaptasyon kapalı / tek profil
-- [ ] Metrikler: yakalama oranı (recall), yanlış alarm oranı, kapsam (ziyaret edilen durum/öğe), süre, LLM maliyeti
-- [ ] Her deneyi ≥3 kez çalıştır, ortalama ± std raporla
-- [ ] Sonuç tabloları ve grafikler
+- [x] Karşılaştırılacak yöntemler:
+  - [x] Sabit senaryolu test
+  - [x] Rastgele gezinen tarayıcı
+  - [x] Önerilen adaptif profil tabanlı yöntem
+  - [x] (Ablasyon) adaptasyon kapalı / tek profil
+- [x] Metrikler: yakalama oranı (recall), yanlış alarm oranı, kapsam (ziyaret edilen durum/öğe), süre, LLM maliyeti
+- [x] Her deneyi ≥3 kez çalıştır, ortalama ± std raporla
+- [x] Sonuç tabloları ve grafikler (`docs/BENCHMARK_RESULTS.md`)
 
 ### Faz 8 — Tez ve Sunum (Hafta 22 + süreç boyunca)
 - [ ] Bitirme tezi: Giriş, Literatür, Yöntem, Sistem Tasarımı, Deneyler, Sonuç, Gelecek Çalışmalar
