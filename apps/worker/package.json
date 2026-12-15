@@ -11,6 +11,7 @@
     "browsers": "playwright install chromium"
   },
   "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@webizci/db": "*",
     "@webizci/shared": "*",
     "bullmq": "^5.58.0",

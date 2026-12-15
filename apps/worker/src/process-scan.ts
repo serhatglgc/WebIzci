@@ -8,6 +8,8 @@ import {
   auditHttpToHttpsRedirect,
   auditLighthouse,
   auditLinks,
+  auditPageAccessibility,
+  auditPageVisual,
   auditSiteSeo,
   type AuditFinding,
 } from './audits';
@@ -137,9 +139,36 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
           });
         }
 
+        // Faz 3: Görsel (mobil/tablet/masaüstü) ve WCAG erişilebilirlik denetimi
+        const isHtml = result.contentType?.includes('text/html') ?? false;
+        if (isHtml && !result.error) {
+          try {
+            const a11yFindings = await auditPageAccessibility(pwPage);
+            findings.push(...a11yFindings);
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            await emit({ type: 'log', level: 'warn', message: `axe-core atlandı (${result.url}): ${msg}` });
+          }
+
+          try {
+            const visual = await auditPageVisual(pwPage, {
+              screenshotDir: scanStorageDir,
+              filePrefix: page.id,
+            });
+            findings.push(...visual.findings);
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            await emit({ type: 'log', level: 'warn', message: `Görsel denetim atlandı (${result.url}): ${msg}` });
+          }
+        }
+
         // Kritik/yüksek bulgu varsa ekran görüntüsünü kanıt olarak kaydet
         let screenshotPath: string | null = null;
-        const hasSevere = findings.some((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH');
+        const hasSevere = findings.some(
+          (f) =>
+            (f.severity === 'CRITICAL' || f.severity === 'HIGH') &&
+            !f.evidence?.some((e) => e.type === 'SCREENSHOT'),
+        );
         if (hasSevere && !result.error) {
           try {
             await mkdir(scanStorageDir, { recursive: true });

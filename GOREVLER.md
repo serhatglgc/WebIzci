@@ -127,11 +127,11 @@ flowchart LR
 **Kabul:** Her modül, hazırlanan test sayfasındaki ilgili hatayı yakalıyor.
 
 ### Faz 3 — Görsel ve Erişilebilirlik Denetimi (Hafta 9–10)
-- [ ] Farklı viewport'larda (mobil/tablet/masaüstü) ekran görüntüsü
-- [ ] DOM bounding-box analizi: yatay taşma, öğe örtüşmesi, ekran dışı öğeler
-- [ ] Küçük dokunma hedefleri, okunamayan yazı boyutu
-- [ ] axe-core entegrasyonu (WCAG 2.1 AA)
-- [ ] Hatalı öğenin ekran görüntüsünde işaretlenmesi (highlight)
+- [x] Farklı viewport'larda (mobil/tablet/masaüstü) ekran görüntüsü
+- [x] DOM bounding-box analizi: yatay taşma, öğe örtüşmesi, ekran dışı öğeler
+- [x] Küçük dokunma hedefleri, okunamayan yazı boyutu
+- [x] axe-core entegrasyonu (WCAG 2.1 AA)
+- [x] Hatalı öğenin ekran görüntüsünde işaretlenmesi (highlight)
 - [ ] (Opsiyonel) Çok modlu LLM ile ekran görüntüsü yorumlama
 
 ### Faz 4 — Sanal Kullanıcı Ajanları (Hafta 11–14)

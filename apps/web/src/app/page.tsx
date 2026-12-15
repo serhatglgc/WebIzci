@@ -5,8 +5,8 @@ import { ScanForm } from '@/components/scan-form';
 
 const FEATURES = [
   { icon: Link2, label: 'Kırık bağlantılar', ready: true },
-  { icon: Palette, label: 'Görsel ve tasarım hataları' },
-  { icon: Smartphone, label: 'Mobil uyumluluk' },
+  { icon: Palette, label: 'Görsel ve tasarım hataları', ready: true },
+  { icon: Smartphone, label: 'Mobil uyumluluk', ready: true },
   { icon: Gauge, label: 'Performans ve SEO', ready: true },
   { icon: Bot, label: 'Sanal kullanıcı testleri' },
   { icon: Brain, label: 'Yapay zekâ ile senaryo üretimi' },
