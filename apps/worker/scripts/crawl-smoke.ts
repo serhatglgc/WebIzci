@@ -16,9 +16,9 @@ async function main() {
       timeoutMs: 20_000,
       userAgent: 'WebIzciBot/0.1',
       log: (level, msg) => console.log(`[${level}] ${msg}`),
-      onPage: async (r, c) =>
+      onPage: async ({ result: r, findings }, c) =>
         console.log(
-          `${c.scanned}/${c.found}  ${r.statusCode ?? 'ERR'}  ${r.loadTimeMs}ms  d${r.depth}  ${r.url}  ${r.title ?? ''}${r.error ? '  ' + r.error : ''}`,
+          `${c.scanned}/${c.found}  ${r.statusCode ?? 'ERR'}  ${r.loadTimeMs}ms  d${r.depth}  [${findings.length} bulgu]  ${r.url}  ${r.title ?? ''}${r.error ? '  ' + r.error : ''}`,
         ),
     });
   } finally {

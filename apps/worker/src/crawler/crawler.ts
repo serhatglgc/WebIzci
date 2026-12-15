@@ -1,4 +1,5 @@
-import type { BrowserContext } from 'playwright';
+import type { BrowserContext, Page, Response } from 'playwright';
+import { attachRuntimeCollector, auditPageSecurity, auditPageSeo, type AuditFinding } from '../audits';
 import { loadRobots } from './robots';
 import { isCrawlable, normalizeUrl } from './url';
 
@@ -12,6 +13,13 @@ export interface PageResult {
   error: string | null;
 }
 
+export interface PageAuditContext {
+  result: PageResult;
+  findings: AuditFinding[];
+  page: Page;
+  response: Response | null;
+}
+
 export interface CrawlOptions {
   context: BrowserContext;
   startUrl: string;
@@ -20,8 +28,16 @@ export interface CrawlOptions {
   delayMs: number;
   timeoutMs: number;
   userAgent: string;
-  onPage: (result: PageResult, counts: { scanned: number; found: number }) => Promise<void>;
+  runAudits?: boolean;
+  onPage: (ctx: PageAuditContext, counts: { scanned: number; found: number }) => Promise<void>;
   log: (level: 'info' | 'warn' | 'error', message: string) => Promise<unknown> | void;
+}
+
+export interface CrawlSummary {
+  origin: string;
+  pagesScanned: number;
+  pagesFound: number;
+  externalLinks: string[];
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -30,18 +46,21 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Genişlik öncelikli (BFS) site içi tarayıcı.
  * - Yalnızca başlangıç adresiyle aynı kökene (origin) ait sayfaları gezer
  * - robots.txt kurallarına ve Crawl-delay değerine uyar
- * - Sayfa ve derinlik limitlerini uygular
+ * - Her sayfada teknik denetim modüllerini (runtime, güvenlik, SEO) çalıştırır
+ * - Dış bağlantıları ve dosya bağlantılarını sonradan kontrol edilmek üzere toplar
  */
-export async function crawl(opts: CrawlOptions): Promise<void> {
+export async function crawl(opts: CrawlOptions): Promise<CrawlSummary> {
   const start = normalizeUrl(opts.startUrl);
   if (!start) throw new Error(`Geçersiz başlangıç adresi: ${opts.startUrl}`);
   let origin = new URL(start).origin;
 
   const robots = await loadRobots(origin, opts.userAgent);
   const delayMs = Math.max(opts.delayMs, robots.crawlDelayMs ?? 0);
+  const runAudits = opts.runAudits ?? true;
 
   const queue: { url: string; depth: number }[] = [{ url: start, depth: 0 }];
   const seen = new Set<string>([start]);
+  const externalLinks = new Set<string>();
   let scanned = 0;
 
   const page = await opts.context.newPage();
@@ -64,10 +83,13 @@ export async function crawl(opts: CrawlOptions): Promise<void> {
         error: null,
       };
       let links: string[] = [];
+      let response: Response | null = null;
+      const findings: AuditFinding[] = [];
 
+      const runtime = runAudits ? attachRuntimeCollector(page) : null;
       const startedAt = Date.now();
       try {
-        const response = await page.goto(url, {
+        response = await page.goto(url, {
           waitUntil: 'domcontentloaded',
           timeout: opts.timeoutMs,
         });
@@ -80,28 +102,49 @@ export async function crawl(opts: CrawlOptions): Promise<void> {
 
         const isHtml = result.contentType?.includes('text/html') ?? false;
         if (isHtml) {
+          // Asenkron XHR/konsol hatalarının tamamlanması için kısa bekleme
+          if (runAudits) {
+            await page.waitForLoadState('networkidle', { timeout: 3_000 }).catch(() => {});
+          }
           result.title = (await page.title()) || null;
-          if (depth < opts.maxDepth) {
-            links = await page.$$eval('a[href]', (as) =>
-              as.map((a) => (a as HTMLAnchorElement).href),
-            );
+          links = await page.$$eval('a[href]', (as) =>
+            as.map((a) => (a as HTMLAnchorElement).href),
+          );
+
+          if (runAudits) {
+            const [secFindings, seoFindings] = await Promise.all([
+              auditPageSecurity(page, response),
+              auditPageSeo(page),
+            ]);
+            findings.push(...secFindings, ...seoFindings);
           }
         }
       } catch (err) {
         result.loadTimeMs = Date.now() - startedAt;
         result.error = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      } finally {
+        if (runtime) {
+          runtime.detach();
+          findings.push(...runtime.getFindings(page.url() || url));
+        }
       }
 
-      // Yeni bağlantıları kuyruğa ekle
+      // Bağlantıları iç (kuyruk) ve dış/kaynak olarak ayır
       for (const href of links) {
         const next = normalizeUrl(href, url);
-        if (!next || seen.has(next) || !isCrawlable(next, origin)) continue;
-        seen.add(next);
-        queue.push({ url: next, depth: depth + 1 });
+        if (!next) continue;
+        if (isCrawlable(next, origin)) {
+          if (depth < opts.maxDepth && !seen.has(next)) {
+            seen.add(next);
+            queue.push({ url: next, depth: depth + 1 });
+          }
+        } else {
+          externalLinks.add(next);
+        }
       }
 
       scanned++;
-      await opts.onPage(result, { scanned, found: seen.size });
+      await opts.onPage({ result, findings, page, response }, { scanned, found: seen.size });
 
       if (queue.length > 0 && scanned < opts.maxPages) await sleep(delayMs);
     }
@@ -110,4 +153,10 @@ export async function crawl(opts: CrawlOptions): Promise<void> {
   }
 
   await opts.log('info', `Tarama bitti: ${scanned} sayfa tarandı, ${seen.size} sayfa keşfedildi`);
+  return {
+    origin,
+    pagesScanned: scanned,
+    pagesFound: seen.size,
+    externalLinks: [...externalLinks],
+  };
 }

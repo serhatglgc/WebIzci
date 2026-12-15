@@ -7,13 +7,16 @@
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts",
     "browsers": "playwright install chromium"
   },
   "dependencies": {
     "@webizci/db": "*",
     "@webizci/shared": "*",
     "bullmq": "^5.58.0",
+    "chrome-launcher": "^1.2.3",
     "dotenv": "^17.2.0",
+    "lighthouse": "^13.8.0",
     "playwright": "^1.55.0",
     "robots-parser": "^3.0.1"
   },

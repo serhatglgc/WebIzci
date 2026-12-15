@@ -7,7 +7,7 @@ const FEATURES = [
   { icon: Link2, label: 'Kırık bağlantılar', ready: true },
   { icon: Palette, label: 'Görsel ve tasarım hataları' },
   { icon: Smartphone, label: 'Mobil uyumluluk' },
-  { icon: Gauge, label: 'Performans ve SEO' },
+  { icon: Gauge, label: 'Performans ve SEO', ready: true },
   { icon: Bot, label: 'Sanal kullanıcı testleri' },
   { icon: Brain, label: 'Yapay zekâ ile senaryo üretimi' },
   { icon: ListOrdered, label: 'Önem sıralaması ve çözüm önerileri' },

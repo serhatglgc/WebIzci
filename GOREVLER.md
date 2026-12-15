@@ -111,18 +111,18 @@ flowchart LR
 *(Kod hazır ve derleniyor; PostgreSQL + Redis ile uçtan uca test, Docker kurulduktan sonra yapılacak.)*
 
 ### Faz 2 — Teknik Denetimler (Hafta 6–8)
-- [~] Kırık bağlantılar (4xx/5xx, zaman aşımı) — *site içi sayfalar için temel sürüm var; dış bağlantılar ve kaynaklar eksik*
-- [ ] Uzantı ↔ Content-Type uyuşmazlığı
-- [ ] HTTP/HTTPS: karışık içerik, HSTS, sertifika, HTTP→HTTPS yönlendirme
-- [ ] Yönlendirme zinciri ve döngüleri
-- [ ] Çerezler: `Secure`, `HttpOnly`, `SameSite` eksikleri
-- [ ] Tarayıcı depolaması (localStorage/sessionStorage) incelemesi
-- [ ] Konsol JavaScript hataları ve yakalanmamış istisnalar
-- [ ] Başarısız API/XHR istekleri
-- [ ] SEO: title, meta description, h1, canonical, alt, sitemap, robots
-- [ ] Lighthouse entegrasyonu (performans, Core Web Vitals)
-- [ ] Her bulgu için kanıt kaydı (istek/yanıt, konsol çıktısı, ekran görüntüsü)
-- [ ] Modüller için birim testleri
+- [x] Kırık bağlantılar (4xx/5xx, zaman aşımı)
+- [x] Uzantı ↔ Content-Type uyuşmazlığı
+- [x] HTTP/HTTPS: karışık içerik, HSTS, sertifika, HTTP→HTTPS yönlendirme
+- [x] Yönlendirme zinciri ve döngüleri
+- [x] Çerezler: `Secure`, `HttpOnly`, `SameSite` eksikleri
+- [x] Tarayıcı depolaması (localStorage/sessionStorage) incelemesi
+- [x] Konsol JavaScript hataları ve yakalanmamış istisnalar
+- [x] Başarısız API/XHR istekleri
+- [x] SEO: title, meta description, h1, canonical, alt, sitemap, robots
+- [x] Lighthouse entegrasyonu (performans, Core Web Vitals)
+- [x] Her bulgu için kanıt kaydı (istek/yanıt, konsol çıktısı, ekran görüntüsü)
+- [x] Modüller için birim testleri
 
 **Kabul:** Her modül, hazırlanan test sayfasındaki ilgili hatayı yakalıyor.
 
