@@ -161,12 +161,12 @@ flowchart LR
 - [x] Bütçe kontrolü (maks. adım, süre, LLM çağrı sayısı)
 
 ### Faz 6 — Puanlama, Raporlama ve Arayüz (Hafta 18–19)
-- [ ] Kalite puanı formülü (kategori ağırlıklı, 0–100)
-- [ ] Önem derecesi sıralaması (kritik → düşük; etkilenen sayfa/profil sayısıyla ağırlıklı)
-- [ ] Çözüm önerisi üretimi: her hata türü için kural tabanlı şablon (ör. eksik `alt` → "görsele açıklayıcı alt metin ekleyin") + LLM ile bağlama özel açıklama ve ilgili kaynak (WCAG, MDN, web.dev) bağlantısı
-- [ ] Panel: özet, kategori grafikleri, hata listesi (filtre/sıralama), kanıt görüntüleyici
-- [ ] Profil bazlı sonuç sekmeleri
-- [ ] PDF rapor üretimi (Playwright `page.pdf()` ile)
+- [x] Kalite puanı formülü (kategori ağırlıklı, 0–100)
+- [x] Önem derecesi sıralaması (kritik → düşük; etkilenen sayfa/profil sayısıyla ağırlıklı)
+- [x] Çözüm önerisi üretimi: her hata türü için kural tabanlı şablon (ör. eksik `alt` → "görsele açıklayıcı alt metin ekleyin") + LLM ile bağlama özel açıklama ve ilgili kaynak (WCAG, MDN, web.dev) bağlantısı
+- [x] Panel: özet, kategori grafikleri, hata listesi (filtre/sıralama), kanıt görüntüleyici
+- [x] Profil bazlı sonuç sekmeleri
+- [x] PDF rapor üretimi (Playwright `page.pdf()` ile)
 - [ ] (Opsiyonel) Chrome eklentisi: aktif sekmeyi tek tıkla denetime gönderme
 - [ ] (Opsiyonel) Site sahipliği doğrulama
 

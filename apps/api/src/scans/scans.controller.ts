@@ -1,5 +1,17 @@
-import { Body, Controller, Get, MessageEvent, Param, Post, Sse } from '@nestjs/common';
+import { createReadStream } from 'node:fs';
+import {
+  Body,
+  Controller,
+  Get,
+  MessageEvent,
+  Param,
+  Post,
+  Res,
+  Sse,
+  StreamableFile,
+} from '@nestjs/common';
 import type { ScanProgressEvent } from '@webizci/shared';
+import type { Response } from 'express';
 import { from, interval, map, merge, Observable, of, switchMap, takeWhile } from 'rxjs';
 import { ScanQueueService } from '../queue/scan-queue.service';
 import { CreateScanDto } from './dto/create-scan.dto';
@@ -27,6 +39,34 @@ export class ScansController {
   @Get(':id')
   get(@Param('id') id: string) {
     return this.scans.get(id);
+  }
+
+  /** Üretilen PDF raporunu indirir */
+  @Get(':id/report.pdf')
+  async downloadReport(
+    @Param('id') id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const filePath = await this.scans.getReportPath(id);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="webizci-rapor-${id}.pdf"`,
+    });
+    return new StreamableFile(createReadStream(filePath));
+  }
+
+  /** Ekran görüntüsü (PNG) veya ajan eylem izi (JSON) kanıt dosyasını sunar */
+  @Get(':id/evidence/:evidenceId')
+  async getEvidenceFile(
+    @Param('id') id: string,
+    @Param('evidenceId') evidenceId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.scans.getEvidenceFile(id, evidenceId);
+    const contentType =
+      file.type === 'SCREENSHOT' ? 'image/png' : 'application/json; charset=utf-8';
+    res.set({ 'Content-Type': contentType });
+    return new StreamableFile(createReadStream(file.path));
   }
 
   /** Canlı ilerleme akışı (Server-Sent Events) */

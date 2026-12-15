@@ -2,7 +2,12 @@ import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { Job } from 'bullmq';
 import type { Prisma, PrismaClient } from '@webizci/db';
-import type { ScanJobData, ScanProgressEvent } from '@webizci/shared';
+import {
+  computeQualityScore,
+  sortFindingsByPriority,
+  type ScanJobData,
+  type ScanProgressEvent,
+} from '@webizci/shared';
 import { chromium } from 'playwright';
 import { runAdaptiveTesting, type TaggedFinding } from './adaptive';
 import {
@@ -18,6 +23,7 @@ import { crawl } from './crawler/crawler';
 import { env } from './env';
 import { createLlmProvider } from './llm';
 import { runPersonas } from './personas';
+import { enrichRecommendation, generateScanPdfReport } from './reporting';
 
 const STORAGE_DIR = resolve(__dirname, '../../../storage/scans');
 
@@ -31,20 +37,21 @@ async function saveFinding(
   emit: (event: ScanProgressEvent) => Promise<unknown>,
   personaRunId: string | null = null,
 ) {
+  const enriched = enrichRecommendation(f);
   const finding = await prisma.finding.create({
     data: {
       scanId,
       pageId,
       personaRunId,
-      category: f.category,
-      severity: f.severity,
-      title: f.title,
-      description: f.description,
-      recommendation: f.recommendation,
-      selector: f.selector ?? null,
-      evidence: f.evidence?.length
+      category: enriched.category,
+      severity: enriched.severity,
+      title: enriched.title,
+      description: enriched.description,
+      recommendation: enriched.recommendation,
+      selector: enriched.selector ?? null,
+      evidence: enriched.evidence?.length
         ? {
-            create: f.evidence.map((e) => ({
+            create: enriched.evidence.map((e) => ({
               type: e.type,
               path: e.path ?? null,
               data: (e.data as Prisma.InputJsonValue | undefined) ?? undefined,
@@ -52,6 +59,7 @@ async function saveFinding(
           }
         : undefined,
     },
+    include: { evidence: true, personaRun: true },
   });
 
   await emit({
@@ -63,7 +71,15 @@ async function saveFinding(
       title: finding.title,
       description: finding.description,
       recommendation: finding.recommendation,
+      selector: finding.selector,
       pageUrl,
+      persona: finding.personaRun?.persona ?? null,
+      evidence: finding.evidence.map((e) => ({
+        id: e.id,
+        type: e.type,
+        hasFile: Boolean(e.path),
+        data: (e.data as Record<string, unknown> | null) ?? null,
+      })),
     },
   });
 }
@@ -305,9 +321,57 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       message: `Adaptif test bitti: ${adaptive.scenariosExecuted} senaryo, ${adaptive.findings.length} tekil bulgu, ${adaptive.verifiedCount} doğrulama`,
     });
 
+    // Faz 6: Kalite puanı (0–100) ve Playwright PDF rapor üretimi
+    const allDbFindings = await prisma.finding.findMany({
+      where: { scanId },
+      include: { page: true },
+    });
+    const sortedFindings = sortFindingsByPriority(allDbFindings);
+    const quality = computeQualityScore(sortedFindings);
+
+    const dbPersonaRuns = await prisma.personaRun.findMany({
+      where: { scanId },
+      include: { _count: { select: { findings: true } } },
+    });
+
+    const pdfPath = join(scanStorageDir, 'report.pdf');
+    try {
+      await generateScanPdfReport(
+        browser,
+        {
+          scanId,
+          url: scan.url,
+          createdAt: new Date().toLocaleString('tr-TR'),
+          pagesScanned: summary.pagesScanned,
+          score: quality.overall,
+          categoryScores: quality.categories,
+          personaRuns: dbPersonaRuns.map((r) => ({
+            persona: r.persona,
+            status: r.status,
+            steps: r.steps,
+            findingsCount: r._count.findings,
+          })),
+          findings: sortedFindings.map((f) => ({
+            severity: f.severity,
+            category: f.category,
+            title: f.title,
+            description: f.description,
+            recommendation: f.recommendation,
+            pageUrl: f.page?.url ?? null,
+          })),
+        },
+        pdfPath,
+      );
+      await prisma.report.create({ data: { scanId, path: pdfPath } });
+      await emit({ type: 'log', level: 'info', message: `PDF raporu oluşturuldu (puan: ${quality.overall}/100)` });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      await emit({ type: 'log', level: 'warn', message: `PDF üretimi atlandı: ${msg}` });
+    }
+
     await prisma.scan.update({
       where: { id: scanId },
-      data: { status: 'COMPLETED', finishedAt: new Date() },
+      data: { status: 'COMPLETED', score: quality.overall, finishedAt: new Date() },
     });
     await emit({ type: 'status', status: 'COMPLETED', message: 'Tarama tamamlandı' });
   } catch (err) {

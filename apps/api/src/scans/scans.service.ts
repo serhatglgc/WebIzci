@@ -1,9 +1,13 @@
+import { existsSync } from 'node:fs';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Finding, Page, Scan } from '@webizci/db';
+import type { Evidence, Finding, Page, PersonaRun, Scan } from '@webizci/db';
 import {
+  computeQualityScore,
   SCAN_LIMITS,
+  sortFindingsByPriority,
   type FindingSummary,
   type PageSummary,
+  type PersonaRunSummary,
   type ScanDetail,
   type ScanSummary,
 } from '@webizci/shared';
@@ -54,15 +58,30 @@ export class ScansService {
       where: { id },
       include: {
         pages: { orderBy: { createdAt: 'asc' } },
-        findings: { include: { page: true }, orderBy: { createdAt: 'asc' } },
+        findings: {
+          include: { page: true, personaRun: true, evidence: true },
+          orderBy: { createdAt: 'asc' },
+        },
+        personaRuns: {
+          include: { _count: { select: { findings: true } } },
+          orderBy: { startedAt: 'asc' },
+        },
+        reports: { orderBy: { createdAt: 'desc' }, take: 1 },
       },
     });
     if (!scan) throw new NotFoundException('Tarama bulunamadı');
 
+    const findings = sortFindingsByPriority(scan.findings.map(toFindingSummary));
+    const quality = computeQualityScore(findings);
+
     return {
       ...toScanSummary(scan),
+      score: scan.score ?? quality.overall,
       pages: scan.pages.map(toPageSummary),
-      findings: scan.findings.map(toFindingSummary),
+      findings,
+      personaRuns: scan.personaRuns.map(toPersonaRunSummary),
+      categoryScores: quality.categories,
+      hasReport: scan.reports.length > 0 && existsSync(scan.reports[0].path),
     };
   }
 
@@ -73,6 +92,27 @@ export class ScansService {
     });
     if (!scan) throw new NotFoundException('Tarama bulunamadı');
     return scan;
+  }
+
+  async getReportPath(scanId: string): Promise<string> {
+    const report = await this.prisma.report.findFirst({
+      where: { scanId },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!report || !existsSync(report.path)) {
+      throw new NotFoundException('PDF raporu bulunamadı');
+    }
+    return report.path;
+  }
+
+  async getEvidenceFile(scanId: string, evidenceId: string): Promise<{ path: string; type: string }> {
+    const ev = await this.prisma.evidence.findFirst({
+      where: { id: evidenceId, finding: { scanId } },
+    });
+    if (!ev || !ev.path || !existsSync(ev.path)) {
+      throw new NotFoundException('Kanıt dosyası bulunamadı');
+    }
+    return { path: ev.path, type: ev.type };
   }
 }
 
@@ -106,7 +146,9 @@ function toPageSummary(p: Page): PageSummary {
   };
 }
 
-function toFindingSummary(f: Finding & { page: Page | null }): FindingSummary {
+function toFindingSummary(
+  f: Finding & { page: Page | null; personaRun: PersonaRun | null; evidence: Evidence[] },
+): FindingSummary {
   return {
     id: f.id,
     category: f.category,
@@ -114,6 +156,28 @@ function toFindingSummary(f: Finding & { page: Page | null }): FindingSummary {
     title: f.title,
     description: f.description,
     recommendation: f.recommendation,
+    selector: f.selector,
     pageUrl: f.page?.url ?? null,
+    persona: f.personaRun?.persona ?? null,
+    evidence: f.evidence.map((e) => ({
+      id: e.id,
+      type: e.type,
+      hasFile: Boolean(e.path),
+      data: (e.data as Record<string, unknown> | null) ?? null,
+    })),
+  };
+}
+
+function toPersonaRunSummary(
+  r: PersonaRun & { _count: { findings: number } },
+): PersonaRunSummary {
+  return {
+    id: r.id,
+    persona: r.persona,
+    status: r.status,
+    steps: r.steps,
+    findingsCount: r._count.findings,
+    startedAt: r.startedAt?.toISOString() ?? null,
+    finishedAt: r.finishedAt?.toISOString() ?? null,
   };
 }

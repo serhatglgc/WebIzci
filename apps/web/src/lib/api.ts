@@ -22,4 +22,7 @@ export const api = {
   listScans: () => request<ScanSummary[]>('/scans'),
   getScan: (id: string) => request<ScanDetail>(`/scans/${id}`),
   eventsUrl: (id: string) => `${API_URL}/scans/${id}/events`,
+  reportUrl: (id: string) => `${API_URL}/scans/${id}/report.pdf`,
+  evidenceUrl: (scanId: string, evidenceId: string) =>
+    `${API_URL}/scans/${scanId}/evidence/${evidenceId}`,
 };
