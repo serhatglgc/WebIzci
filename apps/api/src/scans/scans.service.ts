@@ -15,6 +15,7 @@ import {
 } from '@webizci/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { ScanQueueService } from '../queue/scan-queue.service';
+import { DomainPermissionService } from './domain-permission.service';
 import { CreateScanDto } from './dto/create-scan.dto';
 
 @Injectable()
@@ -22,11 +23,13 @@ export class ScansService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly queue: ScanQueueService,
+    private readonly permissions: DomainPermissionService,
   ) {}
 
   async create(dto: CreateScanDto): Promise<ScanSummary> {
     const url = new URL(dto.url);
     url.hash = '';
+    await this.permissions.verifyTarget(url.toString());
 
     const scan = await this.prisma.scan.create({
       data: {

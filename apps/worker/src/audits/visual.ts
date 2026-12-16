@@ -17,6 +17,13 @@ export const VIEWPORTS: ViewportSpec[] = [
   { name: 'mobile', label: 'Mobil (390×844)', width: 390, height: 844, isTouch: true },
 ];
 
+export const VISUAL_THRESHOLDS = {
+  overflowTolerancePx: Number(process.env.VISUAL_OVERFLOW_PX ?? 2),
+  minTouchTargetPx: Number(process.env.VISUAL_MIN_TOUCH_PX ?? 44),
+  minFontSizePx: Number(process.env.VISUAL_MIN_FONT_PX ?? 12),
+  minOverlapRatio: Number(process.env.VISUAL_MIN_OVERLAP_RATIO ?? 0.25),
+} as const;
+
 export interface VisualAuditOptions {
   viewports?: ViewportSpec[];
   screenshotDir?: string;

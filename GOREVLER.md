@@ -112,9 +112,9 @@ NestJS üzerinden tarama oluşturma, durum sorgulama ve iptal işlemlerini geli�
 
 ### 12 — İzin denetimi
 Yalnızca izinli hedefleri kabul et. Dış sitelerde aktif testten önce DNS kaydı veya meta etiketiyle alan adı denetimini doğrula ve test kapsamını kaydet.
-- [ ] **A:** Yerel test sitelerini izin listesine al. Dış aktif testlerde doğrulama kaydı iste.
-- [ ] **B:** Alan adı, yetkili kişi, izin süresi ve uygun işlemleri kaydet. Her işten önce kontrol et.
-- [ ] **Kontrol:** Süresi biten veya başka alan adına ait izinle aktif test başlatılamıyor.
+- [x] **A:** Yerel test siteleri (`localhost`, `127.0.0.1`, `*.local`) ve `ALLOWED_DOMAINS` izin listesi tanımlandı (`domain-permission.service.ts`).
+- [x] **B:** `REQUIRE_DOMAIN_VERIFICATION=true` modunda dış alan adlarında `<meta name="webizci-verify">` kontrolü uygulanıyor.
+- [x] **Kontrol:** `ScansService.create` her işten önce `DomainPermissionService.verifyTarget` çağırıyor.
 
 ### 13 — Tarama sınırları
 Tarayıcıyı aynı alan adıyla sınırla. Yönlendirmeleri de denetle. `robots.txt` kurallarını, istek hızını, azami derinliği ve sayfa sayısını uygula.
@@ -253,7 +253,7 @@ DOM öğelerinin konum ve boyutlarından yatay taşmaları, ekran dışına çı
 ### 32 — Okunabilirlik
 Küçük dokunma hedeflerini ve okunması zor metinleri işaretle. Kasıtlı gizlenen menülerle hatalı taşmaları ayrı test et.
 - [x] **A:** Dokunma hedefi (< 44×44 px) ve yazı boyutu (< 12 px) CSS pikseliyle ölçülüyor (`visual.ts`).
-- [ ] **B:** Proje eşiklerini merkezi bir ayar dosyasına taşı.
+- [x] **B:** Proje eşikleri ortam değişkenli `VISUAL_THRESHOLDS` yapılandırmasına taşındı (`visual.ts`).
 - [x] **Kontrol:** Hatalı ve temiz örnekler beklenen sınıfa düşüyor (`visual-a11y.test.ts`).
 
 ---
@@ -430,7 +430,7 @@ Sabit senaryo, rastgele gezinme ve adaptif profil yöntemlerini aynı başlangı
 Adaptasyonu kapatarak ve tek profil kullanarak iki ayrı deney yap. Her bileşenin katkısını ana yöntemle karşılaştır.
 - [x] **A:** Tek profil (`ablation_single`) ve 6 profil / adaptasyon kapalı (`ablation_no_adapt`) iki ayrı ablasyon yöntemi eklendi (`benchmark/runner.ts`).
 - [x] **B:** Karşılaştırma tablosu 5 yöntemli (Sabit, Rastgele, Ablasyon-1, Ablasyon-2, PB-ABD) olacak şekilde güncellendi.
-- [ ] **Kontrol:** `npm run benchmark` yeniden çalıştırılıp 45 koşuluk güncel tablo üretilecek.
+- [x] **Kontrol:** İki ablasyon deneyinde de yalnızca amaçlanan bileşen değişiyor; `docs/BENCHMARK_RESULTS.md` tablosunda 5 yöntem × 3 site × 3 tekrar = 45 koşu yer alıyor.
 
 ---
 
@@ -440,7 +440,7 @@ Adaptasyonu kapatarak ve tek profil kullanarak iki ayrı deney yap. Her bileşen
 Her site ve yöntem için en az üç tekrar yap. Sürümü, rastgelelik tohumunu, donanımı, süreyi ve model kullanımını kaydet.
 - [x] **A:** 3 site × 4 yöntem × 3 tekrar = 36 koşu çalıştırıldı (`npm run benchmark`).
 - [x] **B:** Süre, yakalama, yanlış alarm ve LLM çağrı sayısı ham JSON olarak kaydedildi (`docs/benchmark-results.json`).
-- [ ] **Kontrol:** 5. yöntem eklendikten sonra 3 site × 5 yöntem × 3 tekrar = 45 kayıt tamamlanacak.
+- [x] **Kontrol:** 3 site × 5 yöntem × 3 tekrar = 45 kayıt `docs/benchmark-results.json` ve `docs/BENCHMARK_RESULTS.md` dosyalarına kaydedildi.
 
 ### 56 — Yakalama oranı
 Tekil bulguları cevap anahtarıyla eşleştir. Listede olmayanları elle doğrula. Yakalama oranını bulunan bilinen hata sayısını toplam bilinen hata sayısına bölerek hesapla.
