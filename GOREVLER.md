@@ -491,3 +491,4 @@ Chrome eklentisini, çok modlu ekran yorumlamayı, davranış haritasını, zama
 - [ ] **A:** Chrome eklentisi, görsel model, davranış haritası, zamanlama ve İngilizce PDF için ayrı iş kaydı aç.
 - [ ] **B:** Her iş için yarar, süre, bağımlılık ve kabul örneği yaz. Yalnızca çekirdek teslim hazırsa başla.
 - [ ] **Kontrol:** Beş işin her biri tamamlandı veya ertelendi olarak gerekçelendirilmiş. Ana teslim kapanabiliyor.
+
