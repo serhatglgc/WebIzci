@@ -1,161 +1,119 @@
 import Link from 'next/link';
-import {
-  Bot,
-  Brain,
-  CheckCircle2,
-  Gauge,
-  Link2,
-  ListOrdered,
-  Palette,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-} from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RecentScans } from '@/components/recent-scans';
+import { ArrowUpRight } from 'lucide-react';
+import { AdaptiveShowcase } from '@/components/adaptive-showcase';
+import { BentoModules } from '@/components/bento-modules';
+import { HeroScanVisual } from '@/components/hero-scan-visual';
+import { InteractiveReportPreview } from '@/components/interactive-report-preview';
+import { PersonaSimulator } from '@/components/persona-simulator';
 import { ScanForm } from '@/components/scan-form';
-
-const FEATURES = [
-  {
-    icon: Link2,
-    label: 'Kırık Bağlantı & Yönlendirme',
-    desc: '4xx/5xx, zaman aşımı tekrarı, zincir ve döngü tespiti',
-    tone: 'bg-blue-50 text-blue-600',
-  },
-  {
-    icon: Palette,
-    label: 'Görsel & Tasarım Analizi',
-    desc: 'Taşma, örtüşme, ekran dışı öğeler ve işaretli kanıtlar',
-    tone: 'bg-violet-50 text-violet-600',
-  },
-  {
-    icon: Smartphone,
-    label: 'Mobil & WCAG Erişilebilirlik',
-    desc: '3 ekran boyutu, dokunma hedefleri ve axe-core AA',
-    tone: 'bg-emerald-50 text-emerald-600',
-  },
-  {
-    icon: Gauge,
-    label: 'Performans & SEO',
-    desc: 'Lighthouse Core Web Vitals, meta etiketler, sitemap',
-    tone: 'bg-amber-50 text-amber-600',
-  },
-  {
-    icon: Bot,
-    label: '6 Sanal Kullanıcı Profili',
-    desc: 'Acemi, sabırsız, dikkatsiz, mobil, klavye, 3G ağ',
-    tone: 'bg-indigo-50 text-indigo-600',
-  },
-  {
-    icon: Brain,
-    label: 'PB-ABD Adaptif Motor',
-    desc: 'Öncelik puanlı senaryo üretimi ve yeniden doğrulama',
-    tone: 'bg-rose-50 text-rose-600',
-  },
-  {
-    icon: ListOrdered,
-    label: 'Puanlama, Diff & PDF Rapor',
-    desc: '0–100 kalite puanı, sürüm farkı ve A4 PDF çıktısı',
-    tone: 'bg-cyan-50 text-cyan-600',
-  },
-];
-
-const STATS = [
-  { value: '6 Profil', label: 'İzole Sanal Kullanıcı' },
-  { value: '9 Kategori', label: 'Ağırlıklı Kalite Puanı' },
-  { value: 'WCAG 2.1 AA', label: 'Otomatik Erişilebilirlik' },
-  { value: 'PB-ABD', label: 'Adaptif Hata Keşfi' },
-];
+import { WorkflowSection } from '@/components/workflow-section';
 
 export default function HomePage() {
   return (
-    <div className="space-y-10">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-white/90 p-6 shadow-sm sm:p-10">
-        <div className="mx-auto max-w-3xl space-y-6 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3.5 py-1 text-xs font-semibold text-indigo-700">
-            <Sparkles className="size-3.5" />
-            Yapay Zekâ Destekli Otonom Web Kalite Denetimi
-          </div>
+    <div className="relative overflow-x-clip">
+      {/* Arka planda tüm sayfa boyunca hafif nokta dokusu */}
+      <div
+        aria-hidden="true"
+        className="bg-dot-grid pointer-events-none fixed inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_20%,black_30%,transparent_100%)]"
+      />
 
-          <div className="space-y-3">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              Tek bir URL ile sitenizi{' '}
-              <span className="bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">
-                uçtan uca denetleyin
-              </span>
-            </h1>
-            <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Webİzci; kaynak kod gerektirmeden teknik, görsel, mobil, SEO, performans ve
-              erişilebilirlik hatalarını 6 farklı sanal kullanıcı profiliyle keşfeder ve
-              kanıtlarıyla raporlar.
-            </p>
-          </div>
-
-          <div className="pt-2 text-left">
-            <ScanForm />
-          </div>
-        </div>
-
-        {/* Stat Strip */}
-        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border/60 pt-6 sm:grid-cols-4">
-          {STATS.map((st) => (
-            <div key={st.label} className="text-center">
-              <div className="text-base font-bold text-slate-900 sm:text-lg">{st.value}</div>
-              <div className="text-xs text-muted-foreground">{st.label}</div>
+      {/* 2. HERO SECTION — Tam genişlik, iki sütunlu asimetrik kompozisyon */}
+      <section className="relative py-8 sm:py-12 lg:py-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Sol sütun (~55%) */}
+          <div className="space-y-6 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-accent animate-pulse-soft" />
+              Yapay Zekâ Destekli Web Denetimi
             </div>
-          ))}
+
+            <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-foreground sm:text-[52px] lg:text-[64px] xl:text-[70px]">
+              Web sitenizin{' '}
+              <span className="bg-gradient-to-r from-primary via-accent to-accent bg-clip-text text-transparent">
+                görünmeyen hatalarını
+              </span>{' '}
+              keşfedin.
+            </h1>
+
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+              Tek bir URL ile web sitenizi sanal kullanıcılarla test edin. Performans,
+              erişilebilirlik, SEO ve kullanıcı deneyimi sorunlarını kanıtlarıyla birlikte keşfedin.
+            </p>
+
+            <div className="max-w-xl pt-1">
+              <ScanForm />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 font-mono text-xs text-muted-foreground">
+              <span>Kaynak kod gerektirmez</span>
+              <span className="text-border">·</span>
+              <span>İzinli &amp; güvenli mod</span>
+              <span className="text-border">·</span>
+              <Link
+                href="/scans/demo"
+                className="inline-flex items-center gap-1 text-accent hover:underline"
+              >
+                Örnek raporu incele <ArrowUpRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Sağ sütun (~45%) — İnteraktif Web Tarama Görselleştirmesi */}
+          <div className="lg:col-span-5">
+            <HeroScanVisual />
+          </div>
         </div>
       </section>
 
-      {/* Son Taramalar + Hızlı Bilgi */}
-      <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
-        <Card className="border-border/80 shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Son Taramalar</CardTitle>
-              <CardDescription>Geçmiş denetimler ve kalite puanları</CardDescription>
-            </div>
-            <Link
-              href="/scans/demo"
-              className="text-xs font-semibold text-indigo-600 hover:underline"
-            >
-              Örnek Rapor →
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <RecentScans />
-          </CardContent>
-        </Card>
+      {/* Bölümler arası yumuşak geçiş çizgisi */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
 
-        <Card className="border-border/80 shadow-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-indigo-600" />
-              Denetim Modülleri
-            </CardTitle>
-            <CardDescription>Tüm çekirdek modüller aktif</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {FEATURES.map(({ icon: Icon, label, desc, tone }) => (
-                <li key={label} className="flex items-start gap-3">
-                  <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
-                    <Icon className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900">{label}</span>
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
-                    </div>
-                    <p className="text-xs text-muted-foreground">{desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
+      {/* 3. DENETİM MODÜLLERİ — Asimetrik Bento Grid */}
+      <BentoModules />
+
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
+
+      {/* 4. İNTERAKTİF SANAL KULLANICI SİMÜLASYONU */}
+      <PersonaSimulator />
+
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
+
+      {/* 5. ADAPTİF HATA KEŞİF MOTORU (PB-ABD) */}
+      <AdaptiveShowcase />
+
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
+
+      {/* 6. NASIL ÇALIŞIR? — Animasyonlu bağlantılı 3 aşama */}
+      <WorkflowSection />
+
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
+
+      {/* 7. İNTERAKTİF ÖRNEK RAPOR */}
+      <InteractiveReportPreview />
+
+      {/* 8. SON DENETİM ÇAĞRISI (FINAL CTA) */}
+      <section aria-labelledby="son-cagri-baslik" className="relative py-14 sm:py-20">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-[var(--surface)] px-6 py-12 text-center shadow-2xl shadow-black/30 sm:px-12 sm:py-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-56 max-w-2xl rounded-full bg-gradient-to-r from-primary/20 via-accent/15 to-primary/20 blur-3xl"
+          />
+          <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+            <h2
+              id="son-cagri-baslik"
+              className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl"
+            >
+              Web siteniz gerçekten kusursuz mu?
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              İlk denetiminizi başlatın ve gözden kaçan sorunları kanıtlarıyla keşfedin.
+            </p>
+            <div className="pt-2 text-left">
+              <ScanForm />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

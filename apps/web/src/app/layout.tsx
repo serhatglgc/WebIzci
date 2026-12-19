@@ -1,63 +1,164 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ScanSearch, Sparkles } from 'lucide-react';
-import { ApiStatusPill } from '@/components/api-status-pill';
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
+import { WebIzciLogo } from '@/components/brand-logo';
+import { Navbar } from '@/components/navbar';
+import { ThemeProvider } from '@/components/theme-provider';
+import { ToastProvider } from '@/components/toast';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Webİzci — Otonom Web Kalite ve Hata Denetim Platformu',
-  description: 'Yapay zekâ destekli otonom web kalite, güvenlik, performans ve erişilebilirlik denetim platformu',
+  description:
+    'Tek bir URL ile web sitenizi sanal kullanıcılarla test edin. Performans, erişilebilirlik, SEO ve kullanıcı deneyimi sorunlarını kanıtlarıyla keşfedin.',
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('webizci-theme');
+    var light = t === 'light';
+    document.documentElement.classList.toggle('light', light);
+    document.documentElement.classList.toggle('dark', !light);
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
+    <html
+      lang="tr"
+      suppressHydrationWarning
+      className={`dark ${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-screen flex flex-col">
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-white/80 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-6">
-              <Link href="/" className="flex items-center gap-2.5 group">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-sm shadow-indigo-500/25 transition-transform group-hover:scale-105">
-                  <ScanSearch className="size-5" />
-                </span>
-                <div className="leading-tight">
-                  <span className="block text-base font-bold tracking-tight text-slate-900">
-                    Webİzci
-                  </span>
-                  <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-                    Otonom Web Denetim Platformu
+        <ThemeProvider>
+          <ToastProvider>
+            <Navbar />
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
+              {children}
+            </main>
+
+            {/* 9. PROFESYONEL FOOTER */}
+            <footer className="mt-10 border-t border-border/80 bg-[var(--surface)]/70">
+              <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                <div className="grid gap-10 md:grid-cols-12">
+                  {/* Marka */}
+                  <div className="space-y-3 md:col-span-5">
+                    <Link href="/" className="inline-flex items-center gap-2.5">
+                      <WebIzciLogo className="size-7" />
+                      <span className="text-base font-semibold tracking-tight text-foreground">
+                        Webİzci
+                      </span>
+                    </Link>
+                    <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+                      Yapay zekâ destekli, 6 sanal kullanıcı profili ve PB-ABD adaptif hata keşif
+                      algoritmasıyla çalışan otonom web kalite denetim platformu.
+                    </p>
+                  </div>
+
+                  {/* Ürün */}
+                  <div className="space-y-3 md:col-span-2">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                      Platform
+                    </h3>
+                    <ul className="space-y-2 text-xs text-muted-foreground">
+                      <li>
+                        <Link href="/#nasil-calisir" className="hover:text-foreground">
+                          Hakkında
+                        </Link>
+                      </li>
+                      <li>
+                        <a
+                          href="https://github.com/serhatglgc/WebIzci#readme"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-foreground"
+                        >
+                          Dokümantasyon
+                        </a>
+                      </li>
+                      <li>
+                        <Link href="/scans/demo" className="hover:text-foreground">
+                          Örnek Rapor
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/history" className="hover:text-foreground">
+                          Denetim Geçmişi
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Yasal & Gizlilik */}
+                  <div className="space-y-3 md:col-span-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                      Güvenlik ve Yasal
+                    </h3>
+                    <ul className="space-y-2 text-xs text-muted-foreground">
+                      <li>
+                        <a
+                          href="https://github.com/serhatglgc/WebIzci/blob/main/GOREVLER.md"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-foreground"
+                        >
+                          Gizlilik Politikası ve Maskeleme
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          href="https://github.com/serhatglgc/WebIzci/blob/main/docs/ADAPTIVE_ALGORITHM.md"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-foreground"
+                        >
+                          Kullanım Koşulları (İzinli Test)
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* İletişim & GitHub */}
+                  <div className="space-y-3 md:col-span-2">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                      Bağlantılar
+                    </h3>
+                    <ul className="space-y-2 text-xs text-muted-foreground">
+                      <li>
+                        <a href="mailto:serhatglgc@gmail.com" className="hover:text-foreground">
+                          İletişim
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          href="https://github.com/serhatglgc/WebIzci"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-foreground"
+                        >
+                          GitHub
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
+                  <span>© 2026 Webİzci · Serhat Gülgeç · Bilgisayar Mühendisliği Bitirme Projesi</span>
+                  <span className="font-mono text-[11px]">
+                    Playwright · Lighthouse · axe-core · PB-ABD
                   </span>
                 </div>
-              </Link>
-
-              <nav className="hidden items-center gap-1 md:flex">
-                <Link
-                  href="/"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-accent hover:text-slate-900"
-                >
-                  Denetim Paneli
-                </Link>
-                <Link
-                  href="/scans/demo"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-50"
-                >
-                  <Sparkles className="size-3.5" />
-                  Örnek Rapor
-                </Link>
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <ApiStatusPill />
-            </div>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-
-        <footer className="border-t border-border/60 bg-white/60 py-5 text-center text-xs text-muted-foreground">
-          Webİzci · Yapay Zekâ Destekli Otonom Web Kalite ve Hata Denetim Sistemi · Bitirme Projesi
-        </footer>
+              </div>
+            </footer>
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

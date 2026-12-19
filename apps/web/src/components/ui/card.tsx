@@ -5,7 +5,7 @@ function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm',
+        'flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-card py-5 text-card-foreground transition-colors duration-200',
         className,
       )}
       {...props}
@@ -14,11 +14,11 @@ function Card({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('grid auto-rows-min gap-1.5 px-6', className)} {...props} />;
+  return <div className={cn('grid auto-rows-min gap-1 px-5', className)} {...props} />;
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('leading-none font-semibold', className)} {...props} />;
+  return <div className={cn('leading-snug font-semibold tracking-tight', className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
@@ -26,7 +26,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('px-6', className)} {...props} />;
+  return <div className={cn('px-5', className)} {...props} />;
 }
 
 export { Card, CardContent, CardDescription, CardHeader, CardTitle };
