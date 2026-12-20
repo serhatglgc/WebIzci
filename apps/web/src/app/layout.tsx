@@ -25,6 +25,12 @@ const themeInitScript = `
 })();
 `;
 
+const googleTagScript = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -33,6 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`dark ${GeistSans.variable} ${GeistMono.variable}`}
     >
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M4GQ9JTR" />
+        <script dangerouslySetInnerHTML={{ __html: googleTagScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen flex flex-col">
