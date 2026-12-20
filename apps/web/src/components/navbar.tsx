@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: '/', label: 'Denetim Paneli' },
   { href: '/#nasil-calisir', label: 'Nasıl Çalışır?' },
   { href: '/scans/demo', label: 'Örnek Rapor' },
-  { href: '/history', label: 'Denetim Geçmişi' },
 ];
 
 export function Navbar() {

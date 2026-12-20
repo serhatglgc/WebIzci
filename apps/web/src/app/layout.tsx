@@ -87,11 +87,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                           Örnek Rapor
                         </Link>
                       </li>
-                      <li>
-                        <Link href="/history" className="hover:text-foreground">
-                          Denetim Geçmişi
-                        </Link>
-                      </li>
                     </ul>
                   </div>
 
