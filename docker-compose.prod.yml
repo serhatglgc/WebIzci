@@ -38,9 +38,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       API_PORT: 4000
-      WEB_URL: ${WEB_URL:-http://localhost:3000}
+      WEB_URL: ${WEB_URL:-http://localhost:3020}
     ports:
-      - "4000:4000"
+      - "${API_HOST_PORT:-4020}:4000"
     volumes:
       - scanstorage:/app/storage
 
@@ -49,6 +49,7 @@ services:
       context: .
       dockerfile: apps/worker/Dockerfile
     restart: unless-stopped
+    mem_limit: 2g
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,6 +59,7 @@ services:
       DATABASE_URL: postgresql://webizci:${POSTGRES_PASSWORD:-webizci}@postgres:5432/webizci?schema=public
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      WORKER_CONCURRENCY: 2
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_API_BASE_URL: ${LLM_API_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
       LLM_API_MODEL: ${LLM_API_MODEL:-gemini-3.5-flash-lite}
@@ -69,12 +71,12 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4020}
     restart: unless-stopped
     depends_on:
       - api
     ports:
-      - "3000:3000"
+      - "${WEB_HOST_PORT:-3020}:3000"
 
 volumes:
   pgdata:
