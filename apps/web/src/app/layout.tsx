@@ -9,9 +9,62 @@ import { ToastProvider } from '@/components/toast';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Webİzci — Otonom Web Kalite ve Hata Denetim Platformu',
+  metadataBase: new URL('https://webizci.com'),
+  title: 'Webİzci (Web İzci) — Yapay Zekâ Destekli Web Kalite ve Hata Denetim Platformu',
   description:
-    'Tek bir URL ile web sitenizi sanal kullanıcılarla test edin. Performans, erişilebilirlik, SEO ve kullanıcı deneyimi sorunlarını kanıtlarıyla keşfedin.',
+    'Webİzci (Web İzci) ile tek bir URL girerek web sitenizi sanal kullanıcılarla test edin. Kırık bağlantılar, performans, erişilebilirlik (WCAG), mobil uyum ve SEO sorunlarını kanıtlarıyla keşfedin.',
+  keywords: [
+    'Webİzci',
+    'Web İzci',
+    'webizci',
+    'web sitesi analiz',
+    'kırık link kontrolü',
+    'SEO analizi',
+    'erişilebilirlik testi',
+    'WCAG',
+    'Lighthouse',
+    'otonom web testi',
+  ],
+  alternates: {
+    canonical: 'https://webizci.com',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    url: 'https://webizci.com',
+    siteName: 'Webİzci',
+    title: 'Webİzci — Yapay Zekâ Destekli Otonom Web Kalite Denetimi',
+    description:
+      'Tek bir URL ile web sitenizi 6 sanal kullanıcı profiliyle test edin; kırık link, performans, erişilebilirlik ve SEO raporunu kanıtlarıyla alın.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Webİzci — Otonom Web Kalite ve Hata Denetim Platformu',
+    description:
+      'Tek bir URL ile web sitenizi sanal kullanıcılarla test edin. Performans, erişilebilirlik, SEO ve UX sorunlarını keşfedin.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Webİzci',
+  alternateName: ['Web İzci', 'webizci.com'],
+  url: 'https://webizci.com',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'tr',
+  description:
+    'Tek bir URL ile web sitelerini sanal kullanıcı profilleriyle otonom olarak denetleyen performans, erişilebilirlik, SEO ve UX analiz platformu.',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'TRY',
+  },
 };
 
 const themeInitScript = `
@@ -41,6 +94,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M4GQ9JTR" />
         <script dangerouslySetInnerHTML={{ __html: googleTagScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen flex flex-col">
