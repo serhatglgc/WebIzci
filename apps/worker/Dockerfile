@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
+COPY packages/db/prisma packages/db/prisma
 COPY apps/worker/package.json apps/worker/
 RUN npm ci --workspace=@webizci/shared --workspace=@webizci/db --workspace=@webizci/worker --include-workspace-root
 COPY packages/shared packages/shared
