@@ -150,7 +150,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
-                  <span>© 2026 Webİzci · Serhat Gülgeç · Bilgisayar Mühendisliği Bitirme Projesi</span>
+                  <span>© 2026 Webİzci</span>
                   <span className="font-mono text-[11px]">
                     Playwright · Lighthouse · axe-core · PB-ABD
                   </span>
