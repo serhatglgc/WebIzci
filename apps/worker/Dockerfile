@@ -6,6 +6,7 @@ COPY packages/db/package.json packages/db/
 COPY packages/db/prisma packages/db/prisma
 COPY apps/worker/package.json apps/worker/
 RUN npm ci --workspace=@webizci/shared --workspace=@webizci/db --workspace=@webizci/worker --include-workspace-root
+RUN npx playwright install chromium
 COPY packages/shared packages/shared
 COPY packages/db packages/db
 COPY apps/worker apps/worker

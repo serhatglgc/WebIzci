@@ -8,7 +8,7 @@ import {
   type ScanJobData,
   type ScanProgressEvent,
 } from '@webizci/shared';
-import { chromium } from 'playwright';
+import { chromium, type Browser } from 'playwright';
 import { runAdaptiveTesting, type TaggedFinding } from './adaptive';
 import {
   auditHttpToHttpsRedirect,
@@ -106,8 +106,12 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
   });
   await emit({ type: 'status', status: 'RUNNING', message: 'Tarama başladı' });
 
-  const browser = await chromium.launch({ headless: true });
+  let browser: Browser | null = null;
   try {
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    });
     const context = await browser.newContext({ userAgent: env.userAgent });
     const crawledUrls: string[] = [];
     const collectedFindings: TaggedFinding[] = [];
@@ -394,8 +398,11 @@ export async function processScan(job: Job<ScanJobData>, prisma: PrismaClient) {
       where: { id: scanId },
       data: { status: 'FAILED', finishedAt: new Date(), error: message },
     });
+    await emit({ type: 'status', status: 'FAILED', message: `Tarama başarısız: ${message}` }).catch(
+      () => {},
+    );
     throw err;
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 }
