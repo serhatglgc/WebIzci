@@ -28,6 +28,15 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://webizci.com',
   },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.ico',
+  },
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
@@ -55,6 +64,7 @@ const structuredData = {
   name: 'Webİzci',
   alternateName: ['Web İzci', 'webizci.com'],
   url: 'https://webizci.com',
+  image: 'https://webizci.com/icon-192.png',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Web',
   inLanguage: 'tr',
